@@ -16,4 +16,24 @@ adminController.goHome = (req: Request, res: Response) => {
   }
 };
 
+adminController.getSignup = (req: Request, res: Response) => {
+  try {
+    console.log('getSignup');
+    res.render('signup');
+  } catch (err) {
+    console.log('Error, getSignup:', err);
+    res.redirect('/admin');
+  }
+};
+
+adminController.getLogin = (req: Request, res: Response) => {
+  try {
+    console.log('getLogin');
+    res.render('login');
+  } catch (err) {
+    console.log('Error, getLogin:', err);
+    res.redirect('/admin');
+  }
+};
+
 export default adminController;

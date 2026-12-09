@@ -5,3 +5,5 @@ import adminController from './controllers/admin.controller';
 /*  Member Controller */
 
 routerAdmin.get('/', adminController.goHome);
+routerAdmin.get('/login', adminController.getLogin);
+routerAdmin.get('/signup', adminController.getSignup);
