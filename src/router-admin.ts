@@ -11,3 +11,9 @@ routerAdmin
 routerAdmin
   .get('/signup', adminController.getSignup)
   .post('/signup', adminController.processSignup);
+
+/*  PRODUCT */
+
+/*  USER */
+
+export default routerAdmin;
