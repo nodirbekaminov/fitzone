@@ -1,5 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 import { MemberStatus, MemberType } from '../libs/enums/member.enum';
+
 // Schema First & Code First
 
 const memberSchema = new Schema(
