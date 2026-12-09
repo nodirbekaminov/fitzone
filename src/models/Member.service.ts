@@ -8,4 +8,8 @@ class MemberService {
   }
 }
 
+/* SPA */
+
+/*  SSR */
+
 export default MemberService;
