@@ -1,3 +1,5 @@
+import MemberModel from '../schemas/Member.model';
+
 class MemberService {
   private readonly memberModel;
 
@@ -5,3 +7,5 @@ class MemberService {
     this.memberModel = MemberModel;
   }
 }
+
+export default MemberService;
