@@ -18,7 +18,7 @@ class MemberService {
   public async processSignup(input: MemberInput): Promise<Member> {
     const exist = await this.memberModel
       .findOne({
-        memberType: MemberType.RESTAURANT,
+        memberType: MemberType.ADMIN,
       })
       .exec();
     console.log('exist:', exist);

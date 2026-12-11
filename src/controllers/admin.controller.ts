@@ -43,7 +43,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
     console.log('processSignup');
 
     const newMember: MemberInput = req.body;
-    newMember.memberType = MemberType.RESTAURANT;
+    newMember.memberType = MemberType.ADMIN;
 
     const memberService = new MemberService();
     const result = await memberService.processSignup(newMember);
