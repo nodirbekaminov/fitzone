@@ -4,18 +4,24 @@ import MemberService from '../models/Member.service';
 import { AdminRequest, LoginInput, MemberInput } from '../libs/types/member';
 import { MemberType } from '../libs/enums/member.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
+import AdminService from '../models/Admin.service';
 
 const memberService = new MemberService();
+const adminService = new AdminService();
 const adminController: T = {};
 
-adminController.goHome = (req: Request, res: Response) => {
+adminController.goHome = async (req: Request, res: Response) => {
   try {
     console.log('goHome');
-    res.render('home');
+    const stats = await adminService.getDashboardStats();
+    res.render('home', { stats });
     // send | json | redirect | end | render
   } catch (err) {
     console.log('Error, goHome:', err);
-    res.redirect('/admin');
+    res.status(HttpCode.INTERNAL_SERVER_ERROR).render('home', {
+      stats: null,
+      statsError: true,
+    });
   }
 };
 

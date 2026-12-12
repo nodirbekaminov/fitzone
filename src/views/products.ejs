@@ -61,7 +61,7 @@
                         <td><%= product.productCollection %></td>
                         <td><%= product.productSize || '—' %></td>
                         <td><%= product.productVolume || '—' %></td>
-                        <td><%= Number(product.productPrice).toLocaleString() %></td>
+                        <td>$<%= Number(product.productPrice || 0).toLocaleString('en-US') %></td>
                         <td><%= product.productLeftCount %></td>
                         <td>
                           <select class="spec-select product-status" aria-label="Status for <%= product.productName %>" data-id="<%= product._id %>">

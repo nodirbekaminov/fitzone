@@ -61,6 +61,11 @@
           </div>
         </aside>
 
+        <% const dashboardStats = (typeof stats !== 'undefined' ? stats : null) || {}; %>
+        <% const dashboardStatsError = typeof statsError !== 'undefined' && statsError; %>
+        <% const orderStatusBreakdown = Array.isArray(dashboardStats.orderStatusBreakdown) ? dashboardStats.orderStatusBreakdown : []; %>
+        <% const hasOrders = Number(dashboardStats.totalOrders) > 0 && orderStatusBreakdown.some((item) => Number(item.count) > 0); %>
+
         <!-- Main Dashboard -->
         <main class="dashboard-main">
 
@@ -88,8 +93,8 @@
             <div class="stat-card">
               <div class="stat-card-info">
                 <p>Total Members</p>
-                <h2>--</h2>
-                <span>Members overview</span>
+                <h2><%= dashboardStatsError ? '—' : Number(dashboardStats.totalMembers || 0).toLocaleString('uz-UZ') %></h2>
+                <span><%= dashboardStatsError ? 'Temporarily unavailable' : 'Registered members' %></span>
               </div>
               <div class="stat-card-icon purple">
                 <i class="fas fa-users"></i>
@@ -99,8 +104,8 @@
             <div class="stat-card">
               <div class="stat-card-info">
                 <p>Total Products</p>
-                <h2>--</h2>
-                <span>Products overview</span>
+                <h2><%= dashboardStatsError ? '—' : Number(dashboardStats.totalProducts || 0).toLocaleString('uz-UZ') %></h2>
+                <span><%= dashboardStatsError ? 'Temporarily unavailable' : 'Products in catalog' %></span>
               </div>
               <div class="stat-card-icon blue">
                 <i class="fas fa-dumbbell"></i>
@@ -110,8 +115,8 @@
             <div class="stat-card">
               <div class="stat-card-info">
                 <p>Total Orders</p>
-                <h2>--</h2>
-                <span>Orders overview</span>
+                <h2><%= dashboardStatsError ? '—' : Number(dashboardStats.totalOrders || 0).toLocaleString('uz-UZ') %></h2>
+                <span><%= dashboardStatsError ? 'Temporarily unavailable' : 'Orders received' %></span>
               </div>
               <div class="stat-card-icon orange">
                 <i class="fas fa-shopping-bag"></i>
@@ -121,8 +126,8 @@
             <div class="stat-card">
               <div class="stat-card-info">
                 <p>Total Revenue</p>
-                <h2>--</h2>
-                <span>Revenue overview</span>
+                <h2><%= dashboardStatsError ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(dashboardStats.totalRevenue) || 0) %></h2>
+                <span><%= dashboardStatsError ? 'Temporarily unavailable' : 'Total revenue' %></span>
               </div>
               <div class="stat-card-icon green">
                 <i class="fas fa-wallet"></i>
@@ -137,19 +142,38 @@
             <div class="dashboard-panel">
               <div class="panel-header">
                 <div>
-                  <h3>Business Overview</h3>
-                  <p>Your gym performance at a glance</p>
+                  <h3>Orders by Status</h3>
+                  <p>Track the current progress of your orders</p>
                 </div>
-                <span class="panel-badge">Overview</span>
+                <span class="panel-badge"><%= dashboardStatsError ? 'Unavailable' : Number(dashboardStats.totalOrders || 0).toLocaleString('uz-UZ') + ' total' %></span>
               </div>
 
-              <div class="chart-placeholder">
-                <i class="fas fa-chart-line"></i>
-                <h3>Analytics Coming Soon</h3>
-                <p>
-                  Business statistics and performance charts will appear here.
-                </p>
-              </div>
+              <% if (dashboardStatsError) { %>
+                <div class="orders-empty-state">
+                  <span class="orders-empty-icon"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
+                  <h3>Statistics unavailable</h3>
+                  <p>Dashboard data could not be loaded. Please try again later.</p>
+                </div>
+              <% } else if (hasOrders) { %>
+                <div class="orders-chart" role="list" aria-label="Orders by status">
+                  <% orderStatusBreakdown.forEach((item) => { %>
+                    <% const statusPercent = Math.max(0, Math.min(100, Number(item.percent) || 0)); %>
+                    <div class="order-status-row" role="listitem">
+                      <span class="order-status-label"><%= item.label || item.status %></span>
+                      <div class="order-status-track" role="progressbar" aria-label="<%= item.label || item.status %> orders" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= statusPercent %>">
+                        <span class="order-status-fill" style="width: <%= statusPercent %>%" data-status="<%= item.status %>"></span>
+                      </div>
+                      <span class="order-status-total"><%= Number(item.count || 0).toLocaleString('uz-UZ') %><small><%= statusPercent %>%</small></span>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <div class="orders-empty-state">
+                  <span class="orders-empty-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span>
+                  <h3>No orders yet</h3>
+                  <p>Order status statistics will appear here once your first order is received.</p>
+                </div>
+              <% } %>
             </div>
 
             <div class="dashboard-panel quick-actions">
