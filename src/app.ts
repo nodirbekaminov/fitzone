@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import path from 'path';
 import cookieParser from 'cookie-parser';
 import router from './router';
@@ -17,10 +18,24 @@ const store = new MongoDBStore({
 
 /**  1. ENTERANCE **/
 const app = express();
+const spaOrigins = (process.env.SPA_ORIGINS || 'http://localhost:3000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const spaCors = cors({
+  credentials: true,
+  origin: (origin, callback) => {
+    callback(null, !origin || spaOrigins.includes(origin));
+  },
+});
+
 app.use(express.static(path.join(__dirname, 'public'))); // Public Folder
 app.use('/uploads', express.static('./uploads')); // Uploads Folder
 app.use(express.urlencoded({ extended: true })); // Traditional API
 app.use(express.json()); // Rest API
+app.use('/member', spaCors);
+app.use('/product', spaCors);
+app.use('/order', spaCors);
 app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT));
 
