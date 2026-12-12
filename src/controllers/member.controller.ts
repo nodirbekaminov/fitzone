@@ -1,5 +1,12 @@
 import { T } from '../libs/types/common';
 import { Request, Response } from 'express';
+import Errors, { HttpCode } from '../libs/Error';
+import MemberService from '../models/Member.service';
+import AuthService from '../models/Auth.service';
+import { LoginInput, MemberInput } from '../libs/types/member';
+
+const memberService = new MemberService();
+const authService = new AuthService();
 
 const memberController: T = {
   goHome: (req: Request, res: Response) => {
@@ -12,6 +19,32 @@ const memberController: T = {
 
   getSignup: (req: Request, res: Response) => {
     res.send('Signup Page');
+  },
+
+  signup: async (req: Request, res: Response) => {
+    try {
+      const input: MemberInput = req.body;
+      const member = await memberService.signup(input);
+      const accessToken = await authService.createToken(member);
+
+      res.status(HttpCode.CREATED).json({ member, accessToken });
+    } catch (err) {
+      if (err instanceof Errors) res.status(err.code).json(err);
+      else res.status(Errors.standard.code).json(Errors.standard);
+    }
+  },
+
+  login: async (req: Request, res: Response) => {
+    try {
+      const input: LoginInput = req.body;
+      const member = await memberService.login(input);
+      const accessToken = await authService.createToken(member);
+
+      res.status(HttpCode.OK).json({ member, accessToken });
+    } catch (err) {
+      if (err instanceof Errors) res.status(err.code).json(err);
+      else res.status(Errors.standard.code).json(Errors.standard);
+    }
   },
 };
 
