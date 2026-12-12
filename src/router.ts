@@ -28,5 +28,6 @@ router.post(
   memberController.updateMember
 );
 router.get('/member/top-users', memberController.getTopUsers);
+router.get('/member/admin', memberController.getAdmin);
 
 export default router;
