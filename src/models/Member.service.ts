@@ -1,5 +1,5 @@
 import { shapeIntoMongooseObjectId } from '../libs/config';
-import { MemberType } from '../libs/enums/member.enum';
+import { MemberStatus, MemberType } from '../libs/enums/member.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
 import {
   LoginInput,
@@ -18,6 +18,49 @@ class MemberService {
   }
 
   /* SPA */
+
+  public async signup(input: MemberInput): Promise<Member> {
+    const userInput: MemberInput = {
+      ...input,
+      memberType: MemberType.USER,
+      memberStatus: MemberStatus.ACTIVE,
+    };
+    const salt = await bcrypt.genSalt();
+    userInput.memberPassword = await bcrypt.hash(userInput.memberPassword, salt);
+
+    try {
+      const result = await this.memberModel.create(userInput);
+      result.memberPassword = '';
+      return result.toJSON();
+    } catch (err) {
+      console.error('Error, model: signup', err);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
+    }
+  }
+
+  public async login(input: LoginInput): Promise<Member> {
+    const member = await this.memberModel
+      .findOne({
+        memberNick: input.memberNick,
+        memberType: MemberType.USER,
+        memberStatus: { $ne: MemberStatus.DELETE },
+      })
+      .select('+memberPassword')
+      .exec();
+
+    if (!member) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
+    if (member.memberStatus === MemberStatus.BLOCK)
+      throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
+
+    const isMatch = await bcrypt.compare(
+      input.memberPassword,
+      member.memberPassword ?? ''
+    );
+    if (!isMatch)
+      throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
+
+    return (await this.memberModel.findById(member._id).exec()) as Member;
+  }
 
   /*  SSR */
 
