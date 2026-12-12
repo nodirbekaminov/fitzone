@@ -1,7 +1,7 @@
 import { ObjectId } from 'mongoose';
 import { shapeIntoMongooseObjectId } from '../libs/config';
 import Errors, { HttpCode, Message } from '../libs/Error';
-import { Order, OrderItemInput } from '../libs/types/order';
+import { Order, OrderInquiry, OrderItemInput } from '../libs/types/order';
 import { Member } from '../libs/types/member';
 import OrderModel from '../schemas/Order.model';
 import OrderItemModel from '../schemas/OrderItem.model';
@@ -54,6 +54,42 @@ class OrderService {
         productId: shapeIntoMongooseObjectId(item.productId),
       }))
     );
+  }
+
+  public async getMyOrders(
+    member: Member,
+    inquiry: OrderInquiry
+  ): Promise<Order[]> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    return this.orderModel
+      .aggregate([
+        {
+          $match: {
+            memberId,
+            orderStatus: inquiry.orderStatus,
+          },
+        },
+        { $sort: { updatedAt: -1 } },
+        { $skip: (inquiry.page - 1) * inquiry.limit },
+        { $limit: inquiry.limit },
+        {
+          $lookup: {
+            from: 'orderItems',
+            localField: '_id',
+            foreignField: 'orderId',
+            as: 'orderItems',
+          },
+        },
+        {
+          $lookup: {
+            from: 'products',
+            localField: 'orderItems.productId',
+            foreignField: '_id',
+            as: 'productData',
+          },
+        },
+      ])
+      .exec();
   }
 }
 
