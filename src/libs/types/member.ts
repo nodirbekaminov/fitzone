@@ -42,7 +42,7 @@ export interface ExtendedRequest extends Request {
 }
 
 export interface MemberUpdateInput {
-  _id(_id: any): unknown;
+  _id: ObjectId;
   memberStatus?: MemberStatus;
   memberNick?: string;
   memberPhone?: string;
