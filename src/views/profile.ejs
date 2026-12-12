@@ -1,11 +1,11 @@
 <%- include('includes/header', { pageStyles: ['home.css', 'profile.css' ] }) %>
 
   <body>
-    <% const profileMember=member || {}; %>
-      <% const storedImage=profileMember.memberImage ? String(profileMember.memberImage).replace(/\\/g, '/' ) : '' ; %>
-        <% const imageMarker=storedImage.indexOf('uploads/'); %>
-          <% const profileImage=imageMarker>= 0 ? '/' + storedImage.slice(imageMarker) : '/img/profile-placeholder.svg';
-            %>
+    <% const profileMember = member || {}; %>
+    <% const normalizedProfileImage = String(profileMember.memberImage || '').replace(/\\/g, '/'); %>
+    <% const profileImageMarker = normalizedProfileImage.toLowerCase().lastIndexOf('/uploads/'); %>
+    <% const relativeProfileImage = profileImageMarker >= 0 ? normalizedProfileImage.slice(profileImageMarker + 1) : normalizedProfileImage.toLowerCase().startsWith('uploads/') ? normalizedProfileImage : ''; %>
+    <% const profileImage = relativeProfileImage ? '/' + relativeProfileImage.replace(/^\/+/, '') : '/img/profile-placeholder.svg'; %>
             <div class="home-container admin-page profile-page">
               <aside class="sidebar">
                 <a class="sidebar-brand" href="/admin" aria-label="FitZone dashboard home">

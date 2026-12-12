@@ -1,24 +1,10 @@
 import { MemberStatus, MemberType } from '../libs/enums/member.enum';
 import { OrderStatus } from '../libs/enums/order.enum';
 import { ProductStatus } from '../libs/enums/product.enum';
+import { AdminDashboardStats } from '../libs/types/admin';
 import MemberModel from '../schemas/Member.model';
 import OrderModel from '../schemas/Order.model';
 import ProductModel from '../schemas/Product.model';
-
-export interface OrderStatusBreakdownItem {
-  status: OrderStatus.PAUSE | OrderStatus.PROCESS | OrderStatus.FINISH;
-  label: string;
-  count: number;
-  percent: number;
-}
-
-export interface AdminDashboardStats {
-  totalMembers: number;
-  totalProducts: number;
-  totalOrders: number;
-  totalRevenue: number;
-  orderStatusBreakdown: OrderStatusBreakdownItem[];
-}
 
 class AdminService {
   public async getDashboardStats(): Promise<AdminDashboardStats> {

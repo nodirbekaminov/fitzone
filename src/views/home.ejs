@@ -4,7 +4,13 @@
     <div class="home-container">
 
       <% if (member) { %>
-        <% const currentAdminImage = member.memberImage ? String(member.memberImage).replace(/\\/g, '/').replace(/^.*?(uploads\/)/, '/$1') : ''; %>
+        <% const normalizeAdminImage = (imagePath) => {
+          const normalized = String(imagePath || '').replace(/\\/g, '/');
+          const marker = normalized.toLowerCase().lastIndexOf('/uploads/');
+          const relative = marker >= 0 ? normalized.slice(marker + 1) : normalized.toLowerCase().startsWith('uploads/') ? normalized : '';
+          return relative ? '/' + relative.replace(/^\/+/, '') : '';
+        }; %>
+        <% const currentAdminImage = normalizeAdminImage(member.memberImage); %>
 
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -83,11 +89,6 @@
             </div>
 
             <div class="dashboard-header-right">
-              <a class="dashboard-date" href="/admin/profile" aria-label="Open admin profile settings">
-                <i class="far fa-calendar-alt"></i>
-                <span>Admin Panel</span>
-              </a>
-
               <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
                 <i class="fas fa-moon" aria-hidden="true"></i>
               </button>

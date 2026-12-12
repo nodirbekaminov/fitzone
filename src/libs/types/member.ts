@@ -35,6 +35,18 @@ export interface LoginInput {
   memberPassword: string;
 }
 
+export interface MemberOverview {
+  totalMembers: number;
+  activeMembers: number;
+  inactiveMembers: number;
+  newThisMonth: number;
+}
+
+export interface MembersResult {
+  users: Member[];
+  stats: MemberOverview;
+}
+
 export interface ExtendedRequest extends Request {
   member?: Member;
   file?: Express.Multer.File;

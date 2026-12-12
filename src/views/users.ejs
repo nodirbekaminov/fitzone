@@ -6,7 +6,13 @@
       <% if (!member) { %>
         <main class="users-frame auth-required"><div class="auth-required-card"><i class="fas fa-lock"></i><h1>Admin sign in required</h1><p>Sign in to view and manage FitZone members.</p><a class="guest-button" href="/admin/login">Go to login</a></div></main>
       <% } else { %>
-        <% const currentAdminImage = member.memberImage ? String(member.memberImage).replace(/\\/g, '/').replace(/^.*?(uploads\/)/, '/$1') : ''; %>
+        <% const normalizeAdminImage = (imagePath) => {
+          const normalized = String(imagePath || '').replace(/\\/g, '/');
+          const marker = normalized.toLowerCase().lastIndexOf('/uploads/');
+          const relative = marker >= 0 ? normalized.slice(marker + 1) : normalized.toLowerCase().startsWith('uploads/') ? normalized : '';
+          return relative ? '/' + relative.replace(/^\/+/, '') : '';
+        }; %>
+        <% const currentAdminImage = normalizeAdminImage(member.memberImage); %>
         <aside class="sidebar">
           <a class="sidebar-brand" href="/admin" aria-label="FitZone dashboard home"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
           <nav class="navigation-menu" aria-label="Main navigation">

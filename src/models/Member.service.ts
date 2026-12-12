@@ -5,22 +5,11 @@ import {
   LoginInput,
   Member,
   MemberInput,
+  MembersResult,
   MemberUpdateInput,
 } from '../libs/types/member';
 import MemberModel from '../schemas/Member.model';
 import * as bcrypt from 'bcryptjs';
-
-export interface MemberOverview {
-  totalMembers: number;
-  activeMembers: number;
-  inactiveMembers: number;
-  newThisMonth: number;
-}
-
-export interface MembersResult {
-  users: Member[];
-  stats: MemberOverview;
-}
 
 class MemberService {
   private readonly memberModel;
@@ -38,7 +27,10 @@ class MemberService {
       memberStatus: MemberStatus.ACTIVE,
     };
     const salt = await bcrypt.genSalt();
-    userInput.memberPassword = await bcrypt.hash(userInput.memberPassword, salt);
+    userInput.memberPassword = await bcrypt.hash(
+      userInput.memberPassword,
+      salt
+    );
 
     try {
       const result = await this.memberModel.create(userInput);
@@ -95,11 +87,13 @@ class MemberService {
     const updates: Partial<MemberUpdateInput> = {};
 
     if (input.memberNick !== undefined) updates.memberNick = input.memberNick;
-    if (input.memberPhone !== undefined) updates.memberPhone = input.memberPhone;
+    if (input.memberPhone !== undefined)
+      updates.memberPhone = input.memberPhone;
     if (input.memberAddress !== undefined)
       updates.memberAddress = input.memberAddress;
     if (input.memberDesc !== undefined) updates.memberDesc = input.memberDesc;
-    if (input.memberImage !== undefined) updates.memberImage = input.memberImage;
+    if (input.memberImage !== undefined)
+      updates.memberImage = input.memberImage;
     if (input.memberPassword) {
       const salt = await bcrypt.genSalt();
       updates.memberPassword = await bcrypt.hash(input.memberPassword, salt);
@@ -166,8 +160,7 @@ class MemberService {
         )
         .exec();
 
-      if (!result)
-        throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+      if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
       return result;
     } catch (err: any) {

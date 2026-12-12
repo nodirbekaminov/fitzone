@@ -70,14 +70,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('export-members')?.addEventListener('click', () => {
     const rows = Array.from(table?.querySelectorAll('tbody tr[data-member-id]:not([hidden])') || []);
-    const escapeCsv = (value) => `"${String(value).replace(/"/g, '""')}"`;
+    const delimiter = ';';
+    const escapeCsv = (value) => {
+      let text = String(value ?? '');
+      if (/^[\t\r ]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
     const lines = [
-      ['No', 'Username', 'Phone', 'Status'].map(escapeCsv).join(','),
+      `sep=${delimiter}`,
+      ['No', 'Username', 'Phone', 'Status'].map(escapeCsv).join(delimiter),
       ...rows.map((row, index) => {
         const cells = row.querySelectorAll('td');
         return [index + 1, cells[1]?.innerText.trim(), cells[2]?.innerText.trim(), row.querySelector('.member-status')?.value]
           .map(escapeCsv)
-          .join(',');
+          .join(delimiter);
       }),
     ];
     const file = new Blob([`\ufeff${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });

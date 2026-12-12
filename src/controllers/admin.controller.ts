@@ -10,6 +10,15 @@ const memberService = new MemberService();
 const adminService = new AdminService();
 const adminController: T = {};
 
+const getPublicMemberImage = (image?: string): string | undefined => {
+  if (!image) return image;
+  const normalizedImage = image.replace(/\\/g, '/');
+  const uploadsIndex = normalizedImage.indexOf('/uploads/');
+  if (uploadsIndex >= 0) return normalizedImage.slice(uploadsIndex);
+  if (normalizedImage.startsWith('uploads/')) return `/${normalizedImage}`;
+  return normalizedImage;
+};
+
 adminController.goHome = async (req: Request, res: Response) => {
   try {
     console.log('goHome');
@@ -53,7 +62,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
       throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
 
     const newMember: MemberInput = req.body;
-    newMember.memberImage = file?.path.replace(/\\/g, '/');
+    newMember.memberImage = `/uploads/members/${file.filename}`;
     newMember.memberType = MemberType.ADMIN;
 
     const memberService = new MemberService();
@@ -82,6 +91,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
 
     const memberService = new MemberService();
     const result = await memberService.processLogin(input);
+    result.memberImage = getPublicMemberImage(result.memberImage);
 
     // TODO: SESSIONS AUTHENTICATION
     req.session.member = result;
@@ -125,6 +135,7 @@ adminController.updateAdminProfile = async (
       memberImage,
     });
 
+    result.memberImage = getPublicMemberImage(result.memberImage);
     req.session.member = result;
     res.redirect('/admin/profile?updated=1');
   } catch (err) {
@@ -171,7 +182,10 @@ adminController.getUsers = async (req: Request, res: Response) => {
   }
 };
 
-adminController.createAdminMember = async (req: AdminRequest, res: Response) => {
+adminController.createAdminMember = async (
+  req: AdminRequest,
+  res: Response
+) => {
   try {
     const memberNick = String(req.body.memberNick || '').trim();
     const memberPhone = String(req.body.memberPhone || '').trim();

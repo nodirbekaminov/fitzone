@@ -13,10 +13,7 @@ import OrderService from '../models/Order.service';
 const orderService = new OrderService();
 const orderController: T = {};
 
-orderController.createOrder = async (
-  req: ExtendedRequest,
-  res: Response
-) => {
+orderController.createOrder = async (req: ExtendedRequest, res: Response) => {
   try {
     if (!req.member) {
       res.status(HttpCode.UNAUTHORIZED).json(Errors.standard);
@@ -31,10 +28,7 @@ orderController.createOrder = async (
   }
 };
 
-orderController.getMyOrders = async (
-  req: ExtendedRequest,
-  res: Response
-) => {
+orderController.getMyOrders = async (req: ExtendedRequest, res: Response) => {
   try {
     if (!req.member)
       throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
@@ -62,10 +56,7 @@ orderController.getMyOrders = async (
   }
 };
 
-orderController.updateOrder = async (
-  req: ExtendedRequest,
-  res: Response
-) => {
+orderController.updateOrder = async (req: ExtendedRequest, res: Response) => {
   try {
     if (!req.member)
       throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);

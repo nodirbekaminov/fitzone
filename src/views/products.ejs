@@ -1,7 +1,13 @@
 <%- include('includes/header', { pageStyles: ['products.css', 'home.css'] }) %>
 
   <body>
-    <% const currentAdminImage = member && member.memberImage ? String(member.memberImage).replace(/\\/g, '/').replace(/^.*?(uploads\/)/, '/$1') : ''; %>
+    <% const normalizeAdminImage = (imagePath) => {
+      const normalized = String(imagePath || '').replace(/\\/g, '/');
+      const marker = normalized.toLowerCase().lastIndexOf('/uploads/');
+      const relative = marker >= 0 ? normalized.slice(marker + 1) : normalized.toLowerCase().startsWith('uploads/') ? normalized : '';
+      return relative ? '/' + relative.replace(/^\/+/, '') : '';
+    }; %>
+    <% const currentAdminImage = normalizeAdminImage(member && member.memberImage); %>
     <div class="home-container admin-page">
       <aside class="sidebar">
         <a class="sidebar-brand" href="/admin"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
@@ -61,7 +67,7 @@
                         <td class="product-name-cell"><%= product.productName %></td>
                         <td><%= product.productCollection %></td>
                         <td><%= product.productSize || '—' %></td>
-                        <td><%= product.productVolume || '—' %></td>
+                        <td><%= ['SUPPLEMENT', 'PROTEIN', 'VITAMIN'].includes(product.productCollection) && product.productVolume ? `${product.productVolume} L` : '—' %></td>
                         <td>$<%= Number(product.productPrice || 0).toLocaleString('en-US') %></td>
                         <td><%= product.productLeftCount %></td>
                         <td>
@@ -153,7 +159,7 @@
             </div>
 
             <!-- Product Volume -->
-            <div class="half-input-frame" id="product-volume">
+              <div class="half-input-frame" id="product-volume">
               <div class="half-input">
                 <label>Product Volume (Liters)</label>
                 <select class="product-volume" name="productVolume">
@@ -179,27 +185,27 @@
               <div class="media-frame">
 
                 <div class="upload-img-box">
-                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-1" />
+                  <img src="/img/upload-placeholder.svg" alt="Upload product image" id="image-section-1" />
                   <input type="file" name="productImages" class="image-one" accept="image/*" aria-label="Product image 1" required />
                 </div>
 
                 <div class="upload-img-box">
-                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-2" />
+                  <img src="/img/upload-placeholder.svg" alt="Upload product image" id="image-section-2" />
                   <input type="file" name="productImages" class="image-two" accept="image/*" aria-label="Product image 2" />
                 </div>
 
                 <div class="upload-img-box">
-                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-3" />
+                  <img src="/img/upload-placeholder.svg" alt="Upload product image" id="image-section-3" />
                   <input type="file" name="productImages" class="image-three" accept="image/*" aria-label="Product image 3" />
                 </div>
 
                 <div class="upload-img-box">
-                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-4" />
+                  <img src="/img/upload-placeholder.svg" alt="Upload product image" id="image-section-4" />
                   <input type="file" name="productImages" class="image-four" accept="image/*" aria-label="Product image 4" />
                 </div>
 
                 <div class="upload-img-box">
-                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-5" />
+                  <img src="/img/upload-placeholder.svg" alt="Upload product image" id="image-section-5" />
                   <input type="file" name="productImages" class="image-five" accept="image/*" aria-label="Product image 5" />
                 </div>
 
