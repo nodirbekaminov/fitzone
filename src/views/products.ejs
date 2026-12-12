@@ -1,6 +1,7 @@
 <%- include('includes/header', { pageStyles: ['products.css', 'home.css'] }) %>
 
   <body>
+    <% const currentAdminImage = member && member.memberImage ? String(member.memberImage).replace(/\\/g, '/').replace(/^.*?(uploads\/)/, '/$1') : ''; %>
     <div class="home-container admin-page">
       <aside class="sidebar">
         <a class="sidebar-brand" href="/admin"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
@@ -12,7 +13,7 @@
             <li><a class="nav-link" href="/admin/user/all"><i class="fas fa-users"></i>Members</a></li>
           </ul>
           <p class="sidebar-heading">ACCOUNT</p>
-          <ul class="sidebar-nav"><li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i class="fas fa-sign-out-alt"></i>Logout</a></li></ul>
+          <ul class="sidebar-nav"><li><a class="nav-link" href="/admin/profile"><i class="fas fa-user-gear"></i>Admin Profile</a></li><li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i class="fas fa-sign-out-alt"></i>Logout</a></li></ul>
         </nav>
         <div class="sidebar-footer"><div class="sidebar-footer-icon"><i class="fas fa-heartbeat"></i></div><div><h4>FitZone</h4><p>Fitness Management</p></div></div>
       </aside>
@@ -20,7 +21,7 @@
       <main class="dashboard-main products-container">
         <header class="dashboard-header">
           <div class="dashboard-welcome"><h1>Product Management</h1><p>Manage your FitZone products and inventory.</p></div>
-          <div class="dashboard-header-right"><span class="dashboard-date"><i class="fas fa-boxes-stacked"></i> <%= products.length %> products</span><div class="admin-avatar" aria-hidden="true"><i class="fas fa-user"></i></div></div>
+          <div class="dashboard-header-right"><span class="dashboard-date"><i class="fas fa-boxes-stacked"></i> <%= products.length %> products</span><a class="admin-avatar" href="/admin/profile" aria-label="Open admin profile settings"><% if (currentAdminImage) { %><img src="<%= currentAdminImage %>" data-fallback="/img/profile-placeholder.svg" alt="" aria-hidden="true" /><% } else { %><i class="fas fa-user"></i><% } %></a></div>
         </header>
 
       <div class="restaurant-menu-frame">

@@ -1,0 +1,113 @@
+<%- include('includes/header', { pageStyles: ['home.css', 'profile.css' ] }) %>
+
+  <body>
+    <% const profileMember=member || {}; %>
+      <% const storedImage=profileMember.memberImage ? String(profileMember.memberImage).replace(/\\/g, '/' ) : '' ; %>
+        <% const imageMarker=storedImage.indexOf('uploads/'); %>
+          <% const profileImage=imageMarker>= 0 ? '/' + storedImage.slice(imageMarker) : '/img/profile-placeholder.svg';
+            %>
+            <div class="home-container admin-page profile-page">
+              <aside class="sidebar">
+                <a class="sidebar-brand" href="/admin" aria-label="FitZone dashboard home">
+                  <h2>FIT<span>ZONE</span></h2>
+                  <p>ADMIN PANEL</p>
+                </a>
+                <nav class="navigation-menu" aria-label="Main navigation">
+                  <p class="sidebar-heading">MENU</p>
+                  <ul class="sidebar-nav">
+                    <li><a class="nav-link" href="/admin"><i class="fas fa-th-large"></i>Dashboard</a></li>
+                    <li><a class="nav-link" href="/admin/product/all"><i class="fas fa-dumbbell"></i>Products</a></li>
+                    <li><a class="nav-link" href="/admin/user/all"><i class="fas fa-users"></i>Members</a></li>
+                  </ul>
+                  <p class="sidebar-heading">ACCOUNT</p>
+                  <ul class="sidebar-nav">
+                    <li><a class="nav-link active" href="/admin/profile" aria-current="page"><i
+                          class="fas fa-user-gear"></i>Admin Profile</a></li>
+                    <li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i
+                          class="fas fa-sign-out-alt"></i>Logout</a></li>
+                  </ul>
+                </nav>
+                <div class="sidebar-footer">
+                  <div class="sidebar-footer-icon"><i class="fas fa-heartbeat"></i></div>
+                  <div>
+                    <h4>FitZone</h4>
+                    <p>Fitness Management</p>
+                  </div>
+                </div>
+              </aside>
+
+              <main class="dashboard-main profile-main">
+                <header class="dashboard-header">
+                  <div class="dashboard-welcome">
+                    <h1>Admin Profile</h1>
+                    <p>Update your profile photo and contact number.</p>
+                  </div>
+                  <div class="dashboard-header-right">
+                    <a class="profile-back-link" href="/admin"><i class="fas fa-arrow-left" aria-hidden="true"></i>
+                      Dashboard</a>
+                    <div class="admin-avatar" aria-hidden="true"><img src="<%= profileImage %>"
+                        data-fallback="/img/profile-placeholder.svg" alt="" /></div>
+                  </div>
+                </header>
+
+                <% if (typeof updated !=='undefined' && updated) { %>
+                  <div class="profile-notice success" role="status"><i class="fas fa-circle-check"
+                      aria-hidden="true"></i> Profile updated successfully.</div>
+                  <% } %>
+                    <% if (typeof error !=='undefined' && error) { %>
+                      <div class="profile-notice error" role="alert"><i class="fas fa-circle-exclamation"
+                          aria-hidden="true"></i> Could not update your profile. Check the phone number and image, then
+                        try again.</div>
+                      <% } %>
+
+                        <section class="profile-card" aria-labelledby="profile-form-title">
+                          <div class="profile-card-heading">
+                            <div class="profile-heading-icon"><i class="fas fa-user-pen" aria-hidden="true"></i></div>
+                            <div>
+                              <h2 id="profile-form-title">Profile settings</h2>
+                              <p>Keep your admin account details up to date.</p>
+                            </div>
+                          </div>
+
+                          <form action="/admin/profile/edit" method="POST" enctype="multipart/form-data"
+                            class="profile-form">
+                            <div class="profile-photo-section">
+                              <img id="profile-image-preview" class="profile-photo-preview" src="<%= profileImage %>"
+                                data-fallback="/img/profile-placeholder.svg" alt="Admin profile preview" />
+                              <div class="profile-photo-controls">
+                                <h3>Profile photo</h3>
+                                <p>JPG, JPEG or PNG. Choose a new image to replace your current photo.</p>
+                                <label for="memberImage" class="profile-upload-button"><i class="fas fa-camera"
+                                    aria-hidden="true"></i> Choose photo</label>
+                                <input id="memberImage" class="profile-file-input" type="file" name="memberImage"
+                                  accept="image/jpeg,image/png,image/jpg"
+                                  aria-describedby="profile-image-name profile-image-help" />
+                                <span id="profile-image-name" class="profile-file-name">No new photo selected</span>
+                                <small id="profile-image-help">Leave this empty to keep your current photo.</small>
+                              </div>
+                            </div>
+
+                            <div class="profile-form-divider"></div>
+
+                            <div class="profile-field">
+                              <label for="memberPhone">Phone number</label>
+                              <div class="profile-phone-field"><i class="fas fa-phone" aria-hidden="true"></i><input
+                                  id="memberPhone" name="memberPhone" type="tel"
+                                  value="<%= profileMember.memberPhone || '' %>" placeholder="Enter your phone number"
+                                  autocomplete="tel" required /></div>
+                              <small>Used as the contact number for this admin account.</small>
+                            </div>
+
+                            <div class="profile-form-actions">
+                              <a class="profile-cancel-button" href="/admin">Cancel</a>
+                              <button class="profile-save-button" type="submit"><i class="fas fa-floppy-disk"
+                                  aria-hidden="true"></i> Save changes</button>
+                            </div>
+                          </form>
+                        </section>
+              </main>
+            </div>
+            <script src="/js/profile.js"></script>
+  </body>
+
+  <%- include('includes/footer') %>

@@ -10,6 +10,18 @@ import {
 import MemberModel from '../schemas/Member.model';
 import * as bcrypt from 'bcryptjs';
 
+export interface MemberOverview {
+  totalMembers: number;
+  activeMembers: number;
+  inactiveMembers: number;
+  newThisMonth: number;
+}
+
+export interface MembersResult {
+  users: Member[];
+  stats: MemberOverview;
+}
+
 class MemberService {
   private readonly memberModel;
 
@@ -132,6 +144,40 @@ class MemberService {
     return result;
   }
 
+  public async updateAdminProfile(
+    member: Member,
+    input: { memberPhone: string; memberImage?: string }
+  ): Promise<Member> {
+    const memberPhone = input.memberPhone.trim();
+    if (!memberPhone)
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    const updates: { memberPhone: string; memberImage?: string } = {
+      memberPhone,
+    };
+    if (input.memberImage) updates.memberImage = input.memberImage;
+
+    try {
+      const result = await this.memberModel
+        .findOneAndUpdate(
+          { _id: member._id, memberType: MemberType.ADMIN },
+          { $set: updates },
+          { new: true, runValidators: true }
+        )
+        .exec();
+
+      if (!result)
+        throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+      return result;
+    } catch (err: any) {
+      if (err instanceof Errors) throw err;
+      if (err?.code === 11000)
+        throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
+      throw err;
+    }
+  }
+
   public async addUserPoint(member: Member, point: number): Promise<Member> {
     const memberId = shapeIntoMongooseObjectId(member._id);
     const result = await this.memberModel
@@ -201,14 +247,36 @@ class MemberService {
     return await this.memberModel.findById(member._id).exec();
   }
 
-  public async getUsers(): Promise<Member[]> {
+  public async getUsers(): Promise<MembersResult> {
     const result = await this.memberModel
       .find({ memberType: MemberType.USER })
+      .sort({ createdAt: -1 })
       .exec();
 
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
-    return result;
+    const nonDeletedUsers = result.filter(
+      (user) => user.memberStatus !== MemberStatus.DELETE
+    );
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+
+    return {
+      users: result,
+      stats: {
+        totalMembers: nonDeletedUsers.length,
+        activeMembers: nonDeletedUsers.filter(
+          (user) => user.memberStatus === MemberStatus.ACTIVE
+        ).length,
+        inactiveMembers: nonDeletedUsers.filter(
+          (user) => user.memberStatus !== MemberStatus.ACTIVE
+        ).length,
+        newThisMonth: nonDeletedUsers.filter(
+          (user) => user.createdAt >= startOfMonth
+        ).length,
+      },
+    };
   }
 
   public async updateChosenUser(input: MemberUpdateInput): Promise<Member> {

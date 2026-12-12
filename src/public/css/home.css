@@ -274,6 +274,7 @@
 .dashboard-welcome p { margin: 7px 0 0; color: #8991a5; font-size: 12px; }
 .dashboard-header-right { display: flex; align-items: center; gap: 14px; }
 .dashboard-date { display: inline-flex; align-items: center; gap: 9px; padding: 10px 13px; border: 1px solid #e9ecf4; border-radius: 9px; color: #606a83; background: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.dashboard-date:hover { color: #5558dc; text-decoration: none; }
 .dashboard-date i { color: #6d70e8; }
 .admin-avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #6266e9; background: #e9eaff; }
 .dashboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }

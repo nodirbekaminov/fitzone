@@ -4,13 +4,14 @@
     <div class="home-container">
 
       <% if (member) { %>
+        <% const currentAdminImage = member.memberImage ? String(member.memberImage).replace(/\\/g, '/').replace(/^.*?(uploads\/)/, '/$1') : ''; %>
 
         <!-- Sidebar -->
         <aside class="sidebar">
-          <div class="sidebar-brand">
+          <a class="sidebar-brand" href="/admin" aria-label="FitZone dashboard home">
             <h2>FIT<span>ZONE</span></h2>
             <p>ADMIN PANEL</p>
-          </div>
+          </a>
 
           <div class="navigation-menu">
             <p class="sidebar-heading">MENU</p>
@@ -41,6 +42,12 @@
             <p class="sidebar-heading">ACCOUNT</p>
 
             <ul class="sidebar-nav">
+              <li class="nav-item">
+                <a class="nav-link" href="/admin/profile">
+                  <i class="fas fa-user-gear"></i>
+                  Admin Profile
+                </a>
+              </li>
               <li class="nav-item">
                 <a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')">
                   <i class="fas fa-sign-out-alt"></i>
@@ -76,16 +83,39 @@
             </div>
 
             <div class="dashboard-header-right">
-              <div class="dashboard-date">
+              <a class="dashboard-date" href="/admin/profile" aria-label="Open admin profile settings">
                 <i class="far fa-calendar-alt"></i>
                 <span>Admin Panel</span>
-              </div>
+              </a>
 
-              <div class="admin-avatar">
-                <i class="fas fa-user"></i>
-              </div>
+              <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+                <i class="fas fa-moon" aria-hidden="true"></i>
+              </button>
+
+              <a class="admin-avatar" href="/admin/profile" aria-label="Open admin profile settings">
+                <% if (currentAdminImage) { %>
+                  <img src="<%= currentAdminImage %>" data-fallback="/img/profile-placeholder.svg" alt="" aria-hidden="true" />
+                <% } else { %>
+                  <i class="fas fa-user"></i>
+                <% } %>
+              </a>
             </div>
           </header>
+
+          <section class="dashboard-hero" aria-label="FitZone gym overview">
+            <div class="dashboard-hero-copy">
+              <span class="dashboard-hero-kicker"><i class="fas fa-bolt" aria-hidden="true"></i> YOUR FITNESS SPACE</span>
+              <h2>Build a stronger<br /><span>FitZone every day.</span></h2>
+              <p>Keep your members, products, and orders moving from one calm, clear workspace.</p>
+              <a href="/admin/product/all" class="dashboard-hero-link">Explore products <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="dashboard-hero-photos" aria-label="Gym and training photos">
+              <img class="hero-photo hero-photo-main" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85" data-fallback="/img/home.png" alt="Modern gym with strength training equipment" />
+              <img class="hero-photo hero-photo-top" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=520&q=82" data-fallback="/img/home.png" alt="Athlete training with free weights" />
+              <img class="hero-photo hero-photo-bottom" src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=520&q=82" data-fallback="/img/home.png" alt="Bright fitness studio ready for a workout" />
+              <span class="hero-photo-tag"><i class="fas fa-heart-pulse" aria-hidden="true"></i> Train with purpose</span>
+            </div>
+          </section>
 
           <!-- Statistics -->
           <section class="dashboard-stats">
@@ -222,8 +252,10 @@
               <div class="guest-left">
 
                 <div class="guest-brand">
-                  <h1>FIT<span>ZONE</span></h1>
-                  <p>FITNESS MANAGEMENT SYSTEM</p>
+                  <a href="/admin" aria-label="FitZone home">
+                    <h1>FIT<span>ZONE</span></h1>
+                    <p>FITNESS MANAGEMENT SYSTEM</p>
+                  </a>
                 </div>
 
                 <div class="guest-content">
@@ -259,7 +291,12 @@
 
                 <div class="guest-image-glow"></div>
 
-                <img src="/img/home.png" alt="FitZone Athletic Trainer" class="guest-image" />
+                <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=88" data-fallback="/img/home.png" alt="Modern FitZone gym floor with strength equipment" class="guest-image" />
+
+                <div class="guest-photo-tiles" aria-label="More FitZone training spaces">
+                  <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=420&q=82" data-fallback="/img/home.png" alt="Athlete training with free weights" />
+                  <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=420&q=82" data-fallback="/img/home.png" alt="Well equipped fitness studio" />
+                </div>
 
                 <div class="guest-image-caption">
                   <span>FITNESS</span>

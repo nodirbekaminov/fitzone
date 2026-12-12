@@ -19,6 +19,17 @@ routerAdmin
   );
 routerAdmin.get('/logout', adminController.logout);
 routerAdmin.get('/check-me', adminController.checkAuthSession);
+routerAdmin.get(
+  '/profile',
+  adminController.verifyRestaurant,
+  adminController.getAdminProfile
+);
+routerAdmin.post(
+  '/profile/edit',
+  adminController.verifyRestaurant,
+  makeUploader('members').single('memberImage'),
+  adminController.updateAdminProfile
+);
 
 /*  PRODUCT */
 routerAdmin.get(
@@ -44,6 +55,13 @@ routerAdmin.get(
   '/user/all',
   adminController.verifyRestaurant,
   adminController.getUsers
+);
+
+routerAdmin.post(
+  '/user/create',
+  adminController.verifyRestaurant,
+  makeUploader('members').single('memberImage'),
+  adminController.createAdminMember
 );
 
 routerAdmin.post(

@@ -86,7 +86,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
     // TODO: SESSIONS AUTHENTICATION
     req.session.member = result;
     req.session.save(function () {
-      res.redirect('/admin/product/all');
+      res.redirect('/admin');
     });
   } catch (err) {
     console.log('Error, processLogin:', err);
@@ -95,6 +95,41 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
     res.send(
       `<script> alert("${message}"); window.location.replace('/admin/login') </script>`
     );
+  }
+};
+
+adminController.getAdminProfile = (req: AdminRequest, res: Response) => {
+  try {
+    res.render('profile', {
+      member: req.member,
+      updated: req.query.updated === '1',
+      error: req.query.error === '1',
+    });
+  } catch (err) {
+    console.log('Error, getAdminProfile:', err);
+    res.redirect('/admin');
+  }
+};
+
+adminController.updateAdminProfile = async (
+  req: AdminRequest,
+  res: Response
+) => {
+  try {
+    const memberPhone = String(req.body.memberPhone || '').trim();
+    const memberImage = req.file
+      ? `/uploads/members/${req.file.filename}`
+      : undefined;
+    const result = await memberService.updateAdminProfile(req.member, {
+      memberPhone,
+      memberImage,
+    });
+
+    req.session.member = result;
+    res.redirect('/admin/profile?updated=1');
+  } catch (err) {
+    console.log('Error, updateAdminProfile:', err);
+    res.redirect('/admin/profile?error=1');
   }
 };
 
@@ -114,10 +149,51 @@ adminController.getUsers = async (req: Request, res: Response) => {
   try {
     console.log('getUsers');
     const result = await memberService.getUsers();
-    console.log('result:', result);
-    res.render('users', { users: result });
+    res.render('users', {
+      users: result.users,
+      stats: result.stats,
+      created: req.query.created === '1',
+      error: req.query.error === '1',
+    });
   } catch (err) {
     console.log('Error, getUsers :', err);
+    res.status(HttpCode.INTERNAL_SERVER_ERROR).render('users', {
+      users: [],
+      stats: {
+        totalMembers: 0,
+        activeMembers: 0,
+        inactiveMembers: 0,
+        newThisMonth: 0,
+      },
+      created: false,
+      error: true,
+    });
+  }
+};
+
+adminController.createAdminMember = async (req: AdminRequest, res: Response) => {
+  try {
+    const memberNick = String(req.body.memberNick || '').trim();
+    const memberPhone = String(req.body.memberPhone || '').trim();
+    const memberPassword = String(req.body.memberPassword || '');
+
+    if (!memberNick || !memberPhone || !memberPassword.trim()) {
+      res.redirect('/admin/user/all?error=1');
+      return;
+    }
+
+    await memberService.signup({
+      memberNick,
+      memberPhone,
+      memberPassword,
+      memberImage: req.file
+        ? `/uploads/members/${req.file.filename}`
+        : undefined,
+    });
+    res.redirect('/admin/user/all?created=1');
+  } catch (err) {
+    console.log('Error, createAdminMember:', err);
+    res.redirect('/admin/user/all?error=1');
   }
 };
 

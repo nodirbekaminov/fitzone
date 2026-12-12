@@ -1,86 +1,100 @@
 <%- include('includes/header', { pageStyles: ['users.css', 'home.css'] }) %>
 
   <body>
+    <% const memberMetrics = typeof stats !== 'undefined' && stats ? stats : {}; %>
     <div class="home-container admin-page users-container">
       <% if (!member) { %>
         <main class="users-frame auth-required"><div class="auth-required-card"><i class="fas fa-lock"></i><h1>Admin sign in required</h1><p>Sign in to view and manage FitZone members.</p><a class="guest-button" href="/admin/login">Go to login</a></div></main>
+      <% } else { %>
+        <% const currentAdminImage = member.memberImage ? String(member.memberImage).replace(/\\/g, '/').replace(/^.*?(uploads\/)/, '/$1') : ''; %>
+        <aside class="sidebar">
+          <a class="sidebar-brand" href="/admin" aria-label="FitZone dashboard home"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
+          <nav class="navigation-menu" aria-label="Main navigation">
+            <p class="sidebar-heading">MENU</p>
+            <ul class="sidebar-nav">
+              <li><a class="nav-link" href="/admin"><i class="fas fa-th-large"></i>Dashboard</a></li>
+              <li><a class="nav-link" href="/admin/product/all"><i class="fas fa-dumbbell"></i>Products</a></li>
+              <li><a class="nav-link active" href="/admin/user/all" aria-current="page"><i class="fas fa-users"></i>Members</a></li>
+            </ul>
+            <p class="sidebar-heading">ACCOUNT</p>
+            <ul class="sidebar-nav">
+              <li><a class="nav-link" href="/admin/profile"><i class="fas fa-user-gear"></i>Admin Profile</a></li>
+              <li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i class="fas fa-sign-out-alt"></i>Logout</a></li>
+            </ul>
+          </nav>
+          <div class="sidebar-footer"><div class="sidebar-footer-icon"><i class="fas fa-heartbeat"></i></div><div><h4>FitZone</h4><p>Fitness Management</p></div></div>
+        </aside>
 
-        <% } else { %>
-          <aside class="sidebar">
-            <a class="sidebar-brand" href="/admin"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
-            <nav class="navigation-menu" aria-label="Main navigation">
-              <p class="sidebar-heading">MENU</p>
-              <ul class="sidebar-nav">
-                <li><a class="nav-link" href="/admin"><i class="fas fa-th-large"></i>Dashboard</a></li>
-                <li><a class="nav-link" href="/admin/product/all"><i class="fas fa-dumbbell"></i>Products</a></li>
-                <li><a class="nav-link active" href="/admin/user/all" aria-current="page"><i class="fas fa-users"></i>Members</a></li>
-              </ul>
-              <p class="sidebar-heading">ACCOUNT</p>
-              <ul class="sidebar-nav"><li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i class="fas fa-sign-out-alt"></i>Logout</a></li></ul>
-            </nav>
-            <div class="sidebar-footer"><div class="sidebar-footer-icon"><i class="fas fa-heartbeat"></i></div><div><h4>FitZone</h4><p>Fitness Management</p></div></div>
-          </aside>
+        <main class="dashboard-main users-frame">
+          <header class="dashboard-header">
+            <div class="dashboard-welcome"><span class="eyebrow">FITZONE COMMUNITY</span><h1>Members</h1><p>Welcome to your member directory. Keep every account in good standing.</p></div>
+            <div class="dashboard-header-right"><span class="dashboard-date"><i class="fas fa-users"></i> <%= users.length %> members</span><a class="admin-avatar" href="/admin/profile" aria-label="Open admin profile settings"><% if (currentAdminImage) { %><img src="<%= currentAdminImage %>" data-fallback="/img/profile-placeholder.svg" alt="" aria-hidden="true" /><% } else { %><i class="fas fa-user"></i><% } %></a></div>
+          </header>
 
-          <main class="dashboard-main users-frame">
-            <header class="dashboard-header">
-              <div class="dashboard-welcome"><h1>Members</h1><p>Review member accounts and update their access status.</p></div>
-              <div class="dashboard-header-right"><span class="dashboard-date"><i class="fas fa-users"></i> <%= users.length %> members</span><div class="admin-avatar" aria-hidden="true"><i class="fas fa-user"></i></div></div>
-            </header>
-            <div class="board">
-              <div class="user-table">
+          <% if (typeof created !== 'undefined' && created) { %><div class="profile-notice success members-notice" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i> New member added successfully.</div><% } %>
+          <% if (typeof error !== 'undefined' && error) { %><div class="profile-notice error members-notice" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> Could not add the member. Check the details and try again.</div><% } %>
 
-                <div class="users-heading">
-                  <div>
-                    <span class="header-name">All Members</span>
-                    <p>Manage your FitZone members and their account status.</p>
-                  </div>
+          <section class="member-metrics" aria-label="Member statistics">
+            <article class="member-metric-card metric-total"><div><span>Total Members</span><strong><%= Number(memberMetrics.totalMembers || 0).toLocaleString('en-US') %></strong><small>In the directory</small></div><i class="fas fa-people-group" aria-hidden="true"></i></article>
+            <article class="member-metric-card metric-active"><div><span>Active Members</span><strong><%= Number(memberMetrics.activeMembers || 0).toLocaleString('en-US') %></strong><small>Ready to train</small></div><i class="fas fa-circle-check" aria-hidden="true"></i></article>
+            <article class="member-metric-card metric-inactive"><div><span>Inactive Members</span><strong><%= Number(memberMetrics.inactiveMembers || 0).toLocaleString('en-US') %></strong><small>Need a check-in</small></div><i class="fas fa-user-clock" aria-hidden="true"></i></article>
+            <article class="member-metric-card metric-new"><div><span>New This Month</span><strong><%= Number(memberMetrics.newThisMonth || 0).toLocaleString('en-US') %></strong><small>Joined this month</small></div><i class="fas fa-sparkles" aria-hidden="true"></i></article>
+          </section>
 
-                  <div class="users-count">
-                    <i class="fa fa-users"></i>
-                    <span>Members</span>
-                  </div>
-                </div>
-
-                <div class="table-responsive">
-                  <table class="table table-hover table-sm">
-                    <thead class="thead-light">
-                      <tr class="thead-light">
-                        <th scope="col">No</th>
-                        <th scope="col">Username</th>
-                        <th scope="col">Phone</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      <% if (users.length) { %>
-                        <% users.forEach((user, index) => { %>
-                          <tr data-member-id="<%= user._id %>">
-                            <td><%= index + 1 %></td>
-                            <td><%= user.memberNick %></td>
-                            <td><%= user.memberPhone || '—' %></td>
-                            <td><select class="spec-select member-status" aria-label="Status for <%= user.memberNick %>">
-                              <option value="ACTIVE" <%= user.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
-                              <option value="BLOCK" <%= user.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
-                              <option value="DELETE" <%= user.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
-                            </select></td>
-                          </tr>
-                        <% }) %>
-                      <% } else { %>
-                        <tr><td colspan="4" class="empty-state">No members have registered yet.</td></tr>
-                      <% } %>
-                    </tbody>
-
-                  </table>
-                </div>
-
+          <section class="user-table" aria-label="Member directory">
+            <div class="users-heading">
+              <div><span class="header-name">All Members</span><p>Search the directory, export a list, or add a member.</p></div>
+              <div class="member-toolbar">
+                <label class="member-search" for="member-search"><i class="fas fa-search" aria-hidden="true"></i><input id="member-search" type="search" placeholder="Search members" autocomplete="off" /></label>
+                <button class="member-toolbar-button export-button" id="export-members" type="button"><i class="fas fa-arrow-down-to-line" aria-hidden="true"></i><span>Export</span></button>
+                <button class="member-toolbar-button add-member-button" id="open-member-dialog" type="button"><i class="fas fa-plus" aria-hidden="true"></i><span>Add Member</span></button>
               </div>
             </div>
-          </main>
 
-          <% } %>
+            <div class="table-responsive">
+              <table class="table table-hover table-sm" id="members-table">
+                <thead class="thead-light"><tr><th scope="col">#</th><th scope="col">Username</th><th scope="col">Phone</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  <% if (users.length) { %>
+                    <% users.forEach((user, index) => { %>
+                      <tr data-member-id="<%= user._id %>">
+                        <td class="member-row-number"><%= index + 1 %></td>
+                        <td><span class="member-name-cell"><span class="member-initial" aria-hidden="true"><%= String(user.memberNick || '?').charAt(0).toUpperCase() %></span><%= user.memberNick %></span></td>
+                        <td><%= user.memberPhone || '—' %></td>
+                        <td><select class="spec-select member-status" aria-label="Status for <%= user.memberNick %>">
+                          <option value="ACTIVE" <%= user.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
+                          <option value="BLOCK" <%= user.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
+                          <option value="DELETE" <%= user.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                        </select></td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr><td colspan="4" class="empty-state">No members yet. Add your first member to get started.</td></tr>
+                  <% } %>
+                  <tr id="member-search-empty" hidden><td colspan="4" class="empty-state">No members match your search.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="member-dialog" id="member-dialog" role="dialog" aria-modal="true" aria-labelledby="member-dialog-title" hidden>
+            <form class="member-create-form" action="/admin/user/create" method="POST" enctype="multipart/form-data">
+              <div class="member-dialog-heading"><div class="member-dialog-icon"><i class="fas fa-user-plus" aria-hidden="true"></i></div><button class="member-dialog-close" type="button" data-close-member-dialog aria-label="Close add member dialog"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
+              <span class="eyebrow">NEW ACCOUNT</span>
+              <h2 id="member-dialog-title">Add a member</h2>
+              <p class="member-dialog-copy">Create a FitZone account for someone new to the community.</p>
+              <div class="member-dialog-fields">
+                <label for="new-member-name">Username</label><input id="new-member-name" name="memberNick" type="text" placeholder="e.g. alex.fit" autocomplete="username" required />
+                <label for="new-member-phone">Phone number</label><input id="new-member-phone" name="memberPhone" type="tel" placeholder="Enter phone number" autocomplete="tel" required />
+                <label for="new-member-password">Temporary password</label>
+                <div class="member-password-field"><input id="new-member-password" name="memberPassword" type="password" placeholder="Create a password" autocomplete="new-password" required /><button type="button" class="member-password-toggle" data-toggle-member-password aria-label="Show password" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button></div>
+              </div>
+              <div class="member-dialog-actions"><button class="member-toolbar-button" type="button" data-close-member-dialog>Cancel</button><button class="member-toolbar-button add-member-button" type="submit"><i class="fas fa-plus" aria-hidden="true"></i> Create Member</button></div>
+            </form>
+          </div>
+        </main>
+      <% } %>
     </div>
-
     <script type="text/javascript" src="/js/users.js"></script>
   </body>
 
