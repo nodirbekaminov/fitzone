@@ -69,19 +69,19 @@ class ProductService {
         viewRefId: productId,
         viewGroup: ViewGroup.PRODUCT,
       };
-      const existingView = await this.viewService.checkViewExistence(input);
-      if (!existingView) await this.viewService.insertMemberView(input);
-
-      const updatedProduct = await this.productModel
-        .findByIdAndUpdate(
-          productId,
-          { $inc: { productViews: 1 } },
-          { new: true }
-        )
-        .exec();
-      if (!updatedProduct)
-        throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-      result = updatedProduct;
+      const isFirstView = await this.viewService.registerMemberView(input);
+      if (isFirstView) {
+        const updatedProduct = await this.productModel
+          .findByIdAndUpdate(
+            productId,
+            { $inc: { productViews: 1 } },
+            { new: true }
+          )
+          .exec();
+        if (!updatedProduct)
+          throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+        result = updatedProduct;
+      }
     }
     return result;
   }

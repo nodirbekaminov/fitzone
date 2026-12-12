@@ -19,11 +19,23 @@ class ViewService {
       .exec();
   }
 
-  public async insertMemberView(input: ViewInput): Promise<View> {
+  public async registerMemberView(input: ViewInput): Promise<boolean> {
     try {
-      return await this.viewModel.create(input);
+      if (await this.checkViewExistence(input)) return false;
+
+      await this.viewModel.init();
+      const viewKey = `${input.viewGroup}:${input.memberId}:${input.viewRefId}`;
+      const result = await this.viewModel
+        .updateOne(
+          { viewKey },
+          { $setOnInsert: { ...input, viewKey } },
+          { upsert: true }
+        )
+        .exec();
+      return result.upsertedCount === 1;
     } catch (err) {
-      console.error('Error, model: insertMemberView', err);
+      if ((err as { code?: number })?.code === 11000) return false;
+      console.error('Error, model: registerMemberView', err);
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
     }
   }

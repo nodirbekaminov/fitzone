@@ -3,6 +3,10 @@ import { ViewGroup } from '../libs/enums/view.enum';
 
 const viewSchema = new Schema(
   {
+    viewKey: {
+      type: String,
+      select: false,
+    },
     viewGroup: {
       type: String,
       enum: ViewGroup,
@@ -20,5 +24,7 @@ const viewSchema = new Schema(
   },
   { timestamps: true }
 );
+
+viewSchema.index({ viewKey: 1 }, { unique: true, sparse: true });
 
 export default model('View', viewSchema);
