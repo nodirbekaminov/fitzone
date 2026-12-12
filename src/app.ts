@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'path';
+import cookieParser from 'cookie-parser';
 import router from './router';
 import routerAdmin from './router-admin';
 import morgan from 'morgan';
@@ -20,6 +21,7 @@ app.use(express.static(path.join(__dirname, 'public'))); // Public Folder
 app.use('/uploads', express.static('./uploads')); // Uploads Folder
 app.use(express.urlencoded({ extended: true })); // Traditional API
 app.use(express.json()); // Rest API
+app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT));
 
 /**  2. SESSIONS **/ // Authentication & Authorization => Tamg'a

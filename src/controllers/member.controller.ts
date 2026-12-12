@@ -4,6 +4,7 @@ import Errors, { HttpCode } from '../libs/Error';
 import MemberService from '../models/Member.service';
 import AuthService from '../models/Auth.service';
 import { LoginInput, MemberInput } from '../libs/types/member';
+import { AUTH_TIMER } from '../libs/config';
 
 const memberService = new MemberService();
 const authService = new AuthService();
@@ -27,6 +28,10 @@ const memberController: T = {
       const member = await memberService.signup(input);
       const accessToken = await authService.createToken(member);
 
+      res.cookie('accessToken', accessToken, {
+        maxAge: AUTH_TIMER * 3600 * 1000,
+        httpOnly: false,
+      });
       res.status(HttpCode.CREATED).json({ member, accessToken });
     } catch (err) {
       if (err instanceof Errors) res.status(err.code).json(err);
@@ -40,6 +45,10 @@ const memberController: T = {
       const member = await memberService.login(input);
       const accessToken = await authService.createToken(member);
 
+      res.cookie('accessToken', accessToken, {
+        maxAge: AUTH_TIMER * 3600 * 1000,
+        httpOnly: false,
+      });
       res.status(HttpCode.OK).json({ member, accessToken });
     } catch (err) {
       if (err instanceof Errors) res.status(err.code).json(err);
