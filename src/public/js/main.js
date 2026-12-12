@@ -23,17 +23,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!themeToggle) {
     themeToggle = document.createElement('button');
     themeToggle.id = 'theme-toggle';
-    themeToggle.className = 'theme-toggle theme-toggle-floating';
     themeToggle.type = 'button';
-    const pageHeader = document.querySelector('.dashboard-header-right');
-    if (pageHeader) {
-      pageHeader.prepend(themeToggle);
-    } else {
-      document.body.append(themeToggle);
-    }
   }
 
-  const themeIcon = themeToggle.querySelector('i') || document.createElement('i');
+  const pageHeader = document.querySelector('.dashboard-header-right');
+  themeToggle.classList.add('theme-toggle');
+  if (pageHeader) {
+    themeToggle.classList.remove('theme-toggle-floating');
+    if (pageHeader.firstElementChild !== themeToggle)
+      pageHeader.prepend(themeToggle);
+  } else {
+    themeToggle.classList.add('theme-toggle-floating');
+    if (themeToggle.parentElement !== document.body)
+      document.body.append(themeToggle);
+  }
+
+  const themeIcon =
+    themeToggle.querySelector('i') || document.createElement('i');
   themeIcon.classList.add('fas');
   themeIcon.setAttribute('aria-hidden', 'true');
   if (!themeIcon.parentElement) themeToggle.append(themeIcon);
@@ -50,7 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   syncThemeControl();
   themeToggle.addEventListener('click', () => {
-    const nextTheme = document.documentElement.dataset.fzTheme === 'light' ? 'dark' : 'light';
+    const nextTheme =
+      document.documentElement.dataset.fzTheme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.fzTheme = nextTheme;
     try {
       localStorage.setItem('fitzone-theme', nextTheme);
