@@ -1,5 +1,6 @@
 import { shapeIntoMongooseObjectId } from '../libs/config';
 import { ProductStatus } from '../libs/enums/product.enum';
+import { ViewGroup } from '../libs/enums/view.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
 import { ObjectId } from 'mongoose';
 import { T } from '../libs/types/common';
@@ -9,13 +10,17 @@ import {
   ProductInquiry,
   ProductUpdateInput,
 } from '../libs/types/product';
+import { ViewInput } from '../libs/types/views';
 import ProductModel from '../schemas/Product.model';
+import ViewService from './View.service';
 
 class ProductService {
   private readonly productModel;
+  private readonly viewService;
 
   constructor() {
     this.productModel = ProductModel;
+    this.viewService = new ViewService();
   }
 
   /* SPA */
@@ -49,7 +54,7 @@ class ProductService {
     id: string
   ): Promise<Product> {
     const productId = shapeIntoMongooseObjectId(id);
-    const result = await this.productModel
+    let result = await this.productModel
       .findOne({
         _id: productId,
         productStatus: ProductStatus.PROCESS,
@@ -57,6 +62,27 @@ class ProductService {
       .exec();
 
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    if (memberId) {
+      const input: ViewInput = {
+        memberId,
+        viewRefId: productId,
+        viewGroup: ViewGroup.PRODUCT,
+      };
+      const existingView = await this.viewService.checkViewExistence(input);
+      if (!existingView) await this.viewService.insertMemberView(input);
+
+      const updatedProduct = await this.productModel
+        .findByIdAndUpdate(
+          productId,
+          { $inc: { productViews: 1 } },
+          { new: true }
+        )
+        .exec();
+      if (!updatedProduct)
+        throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+      result = updatedProduct;
+    }
     return result;
   }
 

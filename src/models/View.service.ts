@@ -1,3 +1,5 @@
+import Errors, { HttpCode, Message } from '../libs/Error';
+import { View, ViewInput } from '../libs/types/views';
 import ViewModel from '../schemas/View.model';
 
 class ViewService {
@@ -5,6 +7,25 @@ class ViewService {
 
   constructor() {
     this.viewModel = ViewModel;
+  }
+
+  public async checkViewExistence(input: ViewInput): Promise<View | null> {
+    return this.viewModel
+      .findOne({
+        memberId: input.memberId,
+        viewRefId: input.viewRefId,
+        viewGroup: input.viewGroup,
+      })
+      .exec();
+  }
+
+  public async insertMemberView(input: ViewInput): Promise<View> {
+    try {
+      return await this.viewModel.create(input);
+    } catch (err) {
+      console.error('Error, model: insertMemberView', err);
+      throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
   }
 }
 
