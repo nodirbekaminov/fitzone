@@ -1,20 +1,261 @@
-<%- include('includes/header') %>
+<%- include('includes/header', { pageStyles: ['home.css'] }) %>
 
   <body>
+    <div class="home-container">
 
-    <div class="card" style="width: 18rem;">
-      <img
-        src="https://www.mcgill.ca/web-services/files/web-services/styles/hd/public/marco-xu-toupbco62lw-unsplash_cropped.jpg?itok=vnN8-uiS&timestamp=1708957693"
-        class="card-img-top" alt="...">
-      <div class="card-body">
-        <h5 class="card-title">Card title</h5>
-        <p class="card-text">Some quick example text to build on the card title and make up the bulk of the
-          card’s
-          content.</p>
-        <a href="#" class="btn btn-primary">Go somewhere</a>
-      </div>
+      <% if (member) { %>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="sidebar-brand">
+            <h2>FIT<span>ZONE</span></h2>
+            <p>ADMIN PANEL</p>
+          </div>
+
+          <div class="navigation-menu">
+            <p class="sidebar-heading">MENU</p>
+
+            <ul class="sidebar-nav">
+              <li class="nav-item">
+                <a class="nav-link active" href="/admin">
+                  <i class="fas fa-th-large"></i>
+                  Dashboard
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="/admin/product/all">
+                  <i class="fas fa-dumbbell"></i>
+                  Products
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="/admin/user/all">
+                  <i class="fas fa-users"></i>
+                  Members
+                </a>
+              </li>
+            </ul>
+
+            <p class="sidebar-heading">ACCOUNT</p>
+
+            <ul class="sidebar-nav">
+              <li class="nav-item">
+                <a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')">
+                  <i class="fas fa-sign-out-alt"></i>
+                  Logout
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="sidebar-footer-icon">
+              <i class="fas fa-heartbeat"></i>
+            </div>
+            <div>
+              <h4>FitZone</h4>
+              <p>Fitness Management</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-main">
+
+          <header class="dashboard-header">
+            <div class="dashboard-welcome">
+              <h1>Dashboard Overview</h1>
+              <p>Welcome back! Here's what's happening with your gym.</p>
+            </div>
+
+            <div class="dashboard-header-right">
+              <div class="dashboard-date">
+                <i class="far fa-calendar-alt"></i>
+                <span>Admin Panel</span>
+              </div>
+
+              <div class="admin-avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </header>
+
+          <!-- Statistics -->
+          <section class="dashboard-stats">
+
+            <div class="stat-card">
+              <div class="stat-card-info">
+                <p>Total Members</p>
+                <h2>--</h2>
+                <span>Members overview</span>
+              </div>
+              <div class="stat-card-icon purple">
+                <i class="fas fa-users"></i>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-info">
+                <p>Total Products</p>
+                <h2>--</h2>
+                <span>Products overview</span>
+              </div>
+              <div class="stat-card-icon blue">
+                <i class="fas fa-dumbbell"></i>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-info">
+                <p>Total Orders</p>
+                <h2>--</h2>
+                <span>Orders overview</span>
+              </div>
+              <div class="stat-card-icon orange">
+                <i class="fas fa-shopping-bag"></i>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-info">
+                <p>Total Revenue</p>
+                <h2>--</h2>
+                <span>Revenue overview</span>
+              </div>
+              <div class="stat-card-icon green">
+                <i class="fas fa-wallet"></i>
+              </div>
+            </div>
+
+          </section>
+
+          <!-- Dashboard Content -->
+          <section class="dashboard-content">
+
+            <div class="dashboard-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Business Overview</h3>
+                  <p>Your gym performance at a glance</p>
+                </div>
+                <span class="panel-badge">Overview</span>
+              </div>
+
+              <div class="chart-placeholder">
+                <i class="fas fa-chart-line"></i>
+                <h3>Analytics Coming Soon</h3>
+                <p>
+                  Business statistics and performance charts will appear here.
+                </p>
+              </div>
+            </div>
+
+            <div class="dashboard-panel quick-actions">
+              <div class="panel-header">
+                <div>
+                  <h3>Quick Actions</h3>
+                  <p>Manage your gym easily</p>
+                </div>
+              </div>
+
+              <a href="/admin/product/all" class="quick-action-item">
+                <div class="quick-action-icon purple">
+                  <i class="fas fa-dumbbell"></i>
+                </div>
+                <div>
+                  <h4>Manage Products</h4>
+                  <p>View and manage products</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </a>
+
+              <a href="/admin/user/all" class="quick-action-item">
+                <div class="quick-action-icon blue">
+                  <i class="fas fa-users"></i>
+                </div>
+                <div>
+                  <h4>Manage Members</h4>
+                  <p>View registered members</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </a>
+            </div>
+
+          </section>
+
+        </main>
+
+        <% } else { %>
+
+          <!-- Guest Home -->
+          <div class="guest-home">
+
+            <div class="guest-hero">
+
+              <!-- Left Content -->
+              <div class="guest-left">
+
+                <div class="guest-brand">
+                  <h1>FIT<span>ZONE</span></h1>
+                  <p>FITNESS MANAGEMENT SYSTEM</p>
+                </div>
+
+                <div class="guest-content">
+
+                  <span class="guest-subtitle">
+                    WELCOME TO YOUR FITNESS WORLD
+                  </span>
+
+                  <h2>Welcome to FitZone</h2>
+
+                  <p>Manage your fitness business in one place.</p>
+
+                  <div class="guest-actions">
+                    <a href="/admin/login" class="guest-button">
+                      Login
+                    </a>
+
+                    <a href="/admin/signup" class="guest-button secondary">
+                      Signup
+                    </a>
+                  </div>
+
+                  <div class="guest-bottom-text">
+                    TRAIN HARDER. GROW STRONGER.
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- Right Image -->
+              <div class="guest-visual">
+
+                <div class="guest-image-glow"></div>
+
+                <img src="/img/home.png" alt="FitZone Athletic Trainer" class="guest-image" />
+
+                <div class="guest-image-caption">
+                  <span>FITNESS</span>
+                  <span>•</span>
+                  <span>STRENGTH</span>
+                  <span>•</span>
+                  <span>PERFORMANCE</span>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <% } %>
+
     </div>
 
+    <script type="text/javascript" src="/js/home.js"></script>
   </body>
 
   <%- include('includes/footer') %>

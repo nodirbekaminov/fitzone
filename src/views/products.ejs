@@ -1,0 +1,228 @@
+<%- include('includes/header', { pageStyles: ['products.css', 'home.css'] }) %>
+
+  <body>
+    <div class="home-container admin-page">
+      <aside class="sidebar">
+        <a class="sidebar-brand" href="/admin"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
+        <nav class="navigation-menu" aria-label="Main navigation">
+          <p class="sidebar-heading">MENU</p>
+          <ul class="sidebar-nav">
+            <li><a class="nav-link" href="/admin"><i class="fas fa-th-large"></i>Dashboard</a></li>
+            <li><a class="nav-link active" href="/admin/product/all" aria-current="page"><i class="fas fa-dumbbell"></i>Products</a></li>
+            <li><a class="nav-link" href="/admin/user/all"><i class="fas fa-users"></i>Members</a></li>
+          </ul>
+          <p class="sidebar-heading">ACCOUNT</p>
+          <ul class="sidebar-nav"><li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i class="fas fa-sign-out-alt"></i>Logout</a></li></ul>
+        </nav>
+        <div class="sidebar-footer"><div class="sidebar-footer-icon"><i class="fas fa-heartbeat"></i></div><div><h4>FitZone</h4><p>Fitness Management</p></div></div>
+      </aside>
+
+      <main class="dashboard-main products-container">
+        <header class="dashboard-header">
+          <div class="dashboard-welcome"><h1>Product Management</h1><p>Manage your FitZone products and inventory.</p></div>
+          <div class="dashboard-header-right"><span class="dashboard-date"><i class="fas fa-boxes-stacked"></i> <%= products.length %> products</span><div class="admin-avatar" aria-hidden="true"><i class="fas fa-user"></i></div></div>
+        </header>
+
+      <div class="restaurant-menu-frame">
+        <div class="board">
+
+          <!-- Products Table -->
+          <div class="dishes-table">
+
+            <div class="products-heading">
+              <div>
+                <h2>Product Management</h2>
+                <p>Manage your FitZone products and inventory.</p>
+              </div>
+              <span class="new-dish-txt">ALL PRODUCTS</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead class="thead-light">
+                  <tr>
+                    <th scope="col">T/r</th>
+                    <th scope="col">Product Name</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Size</th>
+                    <th scope="col">Volume</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <% if (products.length) { %>
+                    <% products.forEach((product, index) => { %>
+                      <tr>
+                        <td><%= index + 1 %></td>
+                        <td class="product-name-cell"><%= product.productName %></td>
+                        <td><%= product.productCollection %></td>
+                        <td><%= product.productSize || '—' %></td>
+                        <td><%= product.productVolume || '—' %></td>
+                        <td><%= Number(product.productPrice).toLocaleString() %></td>
+                        <td><%= product.productLeftCount %></td>
+                        <td>
+                          <select class="spec-select product-status" aria-label="Status for <%= product.productName %>" data-id="<%= product._id %>">
+                            <% ['PROCESS', 'PAUSE', 'DELETE'].forEach((status) => { %>
+                              <option value="<%= status %>" <%= product.productStatus === status ? 'selected' : '' %>><%= status %></option>
+                            <% }) %>
+                          </select>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr><td colspan="8" class="empty-state">No products yet. Add your first FitZone product below.</td></tr>
+                  <% } %>
+                </tbody>
+
+              </table>
+            </div>
+
+            <div class="long-input" style="align-items: flex-end; margin-bottom: 25px">
+              <button class="btn btn-primary" id="process-btn">
+                <i class="fas fa-plus"></i> New Product
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Create Product Form -->
+          <form action="/admin/product/create" method="POST" class="dish-container" enctype="multipart/form-data">
+
+            <div class="long-input" style="display: flex; align-items: center">
+              <span class="new-dish-txt">NEW PRODUCT DETAILS</span>
+            </div>
+
+            <div class="login-input-frame">
+
+              <div class="long-input">
+                <label>Product Name *</label>
+                <input type="text" placeholder="Enter product name" name="productName" class="product-name" required />
+              </div>
+
+              <input name="productStatus" value="PAUSE" hidden />
+
+            </div>
+
+            <!-- Price and Stock -->
+            <div class="half-input-frame">
+
+              <div class="half-input">
+                <label>Product Price *</label>
+                <input type="number" placeholder="Enter price" name="productPrice" class="product-price" min="0"
+                  required />
+              </div>
+
+              <div class="half-input">
+                <label>Product Left Count *</label>
+                <input type="number" placeholder="Enter stock quantity" name="productLeftCount"
+                  class="product-left-count" min="0" required />
+              </div>
+
+            </div>
+
+            <!-- Category and Size -->
+            <div class="half-input-frame">
+
+              <div class="half-input">
+                <label>Product Category *</label>
+                <select class="product-collection" name="productCollection" required>
+                  <option value="SUPPLEMENT">Supplement</option>
+                  <option value="PROTEIN" selected>Protein</option>
+                  <option value="VITAMIN">Vitamin</option>
+                  <option value="ACCESSORY">Accessory</option>
+                  <option value="EQUIPMENT">Equipment</option>
+                  <option value="CLOTHING">Clothing</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+
+              <div class="half-input" id="product-collection">
+                <label>Product Size</label>
+                <select class="product-size" name="productSize">
+                  <option value="SMALL">Small</option>
+                  <option value="MEDIUM" selected>Medium</option>
+                  <option value="LARGE">Large</option>
+                  <option value="XLARGE">X-Large</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Product Volume -->
+            <div class="half-input-frame" id="product-volume">
+              <div class="half-input">
+                <label>Product Volume (Liters)</label>
+                <select class="product-volume" name="productVolume">
+                  <option value="0.5">0.5 L</option>
+                  <option value="1" selected>1 L</option>
+                  <option value="1.2">1.2 L</option>
+                  <option value="1.5">1.5 L</option>
+                  <option value="2">2 L</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="long-input">
+              <label>Product Description</label>
+              <textarea name="productDesc" class="product-desc" placeholder="Write product description..." required></textarea>
+            </div>
+
+            <!-- Product Images -->
+            <div class="img-frame">
+              <label>Product Images *</label>
+
+              <div class="media-frame">
+
+                <div class="upload-img-box">
+                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-1" />
+                  <input type="file" name="productImages" class="image-one" accept="image/*" aria-label="Product image 1" required />
+                </div>
+
+                <div class="upload-img-box">
+                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-2" />
+                  <input type="file" name="productImages" class="image-two" accept="image/*" aria-label="Product image 2" />
+                </div>
+
+                <div class="upload-img-box">
+                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-3" />
+                  <input type="file" name="productImages" class="image-three" accept="image/*" aria-label="Product image 3" />
+                </div>
+
+                <div class="upload-img-box">
+                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-4" />
+                  <input type="file" name="productImages" class="image-four" accept="image/*" aria-label="Product image 4" />
+                </div>
+
+                <div class="upload-img-box">
+                  <img src="/img/upload.svg" alt="Upload product image" id="image-section-5" />
+                  <input type="file" name="productImages" class="image-five" accept="image/*" aria-label="Product image 5" />
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="operation-buttons">
+              <button type="button" class="btn btn-danger" id="cancel-btn">
+                Cancel
+              </button>
+
+              <button type="submit" class="btn btn-primary" id="create-btn">
+                Create Product
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </main>
+    </div>
+    <script type="text/javascript" src="/js/product.js"></script>
+  </body>
+
+  <%- include('includes/footer') %>

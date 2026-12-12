@@ -1,8 +1,87 @@
-<%- include('includes/header') %>
+<%- include('includes/header', { pageStyles: ['users.css', 'home.css'] }) %>
 
   <body>
+    <div class="home-container admin-page users-container">
+      <% if (!member) { %>
+        <main class="users-frame auth-required"><div class="auth-required-card"><i class="fas fa-lock"></i><h1>Admin sign in required</h1><p>Sign in to view and manage FitZone members.</p><a class="guest-button" href="/admin/login">Go to login</a></div></main>
 
-    <div>USERS PAGE</div>
+        <% } else { %>
+          <aside class="sidebar">
+            <a class="sidebar-brand" href="/admin"><h2>FIT<span>ZONE</span></h2><p>ADMIN PANEL</p></a>
+            <nav class="navigation-menu" aria-label="Main navigation">
+              <p class="sidebar-heading">MENU</p>
+              <ul class="sidebar-nav">
+                <li><a class="nav-link" href="/admin"><i class="fas fa-th-large"></i>Dashboard</a></li>
+                <li><a class="nav-link" href="/admin/product/all"><i class="fas fa-dumbbell"></i>Products</a></li>
+                <li><a class="nav-link active" href="/admin/user/all" aria-current="page"><i class="fas fa-users"></i>Members</a></li>
+              </ul>
+              <p class="sidebar-heading">ACCOUNT</p>
+              <ul class="sidebar-nav"><li><a class="nav-link" href="/admin/logout" onclick="return confirm('Do you want to logout?')"><i class="fas fa-sign-out-alt"></i>Logout</a></li></ul>
+            </nav>
+            <div class="sidebar-footer"><div class="sidebar-footer-icon"><i class="fas fa-heartbeat"></i></div><div><h4>FitZone</h4><p>Fitness Management</p></div></div>
+          </aside>
 
+          <main class="dashboard-main users-frame">
+            <header class="dashboard-header">
+              <div class="dashboard-welcome"><h1>Members</h1><p>Review member accounts and update their access status.</p></div>
+              <div class="dashboard-header-right"><span class="dashboard-date"><i class="fas fa-users"></i> <%= users.length %> members</span><div class="admin-avatar" aria-hidden="true"><i class="fas fa-user"></i></div></div>
+            </header>
+            <div class="board">
+              <div class="user-table">
+
+                <div class="users-heading">
+                  <div>
+                    <span class="header-name">All Members</span>
+                    <p>Manage your FitZone members and their account status.</p>
+                  </div>
+
+                  <div class="users-count">
+                    <i class="fa fa-users"></i>
+                    <span>Members</span>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover table-sm">
+                    <thead class="thead-light">
+                      <tr class="thead-light">
+                        <th scope="col">No</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <% if (users.length) { %>
+                        <% users.forEach((user, index) => { %>
+                          <tr data-member-id="<%= user._id %>">
+                            <td><%= index + 1 %></td>
+                            <td><%= user.memberNick %></td>
+                            <td><%= user.memberPhone || '—' %></td>
+                            <td><select class="spec-select member-status" aria-label="Status for <%= user.memberNick %>">
+                              <option value="ACTIVE" <%= user.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
+                              <option value="BLOCK" <%= user.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
+                              <option value="DELETE" <%= user.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                            </select></td>
+                          </tr>
+                        <% }) %>
+                      <% } else { %>
+                        <tr><td colspan="4" class="empty-state">No members have registered yet.</td></tr>
+                      <% } %>
+                    </tbody>
+
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </main>
+
+          <% } %>
+    </div>
+
+    <script type="text/javascript" src="/js/users.js"></script>
   </body>
+
   <%- include('includes/footer') %>

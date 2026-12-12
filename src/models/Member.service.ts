@@ -1,6 +1,12 @@
+import { shapeIntoMongooseObjectId } from '../libs/config';
 import { MemberType } from '../libs/enums/member.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
-import { LoginInput, Member, MemberInput } from '../libs/types/member';
+import {
+  LoginInput,
+  Member,
+  MemberInput,
+  MemberUpdateInput,
+} from '../libs/types/member';
 import MemberModel from '../schemas/Member.model';
 import * as bcrypt from 'bcryptjs';
 

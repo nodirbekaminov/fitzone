@@ -1,9 +1,79 @@
-<%- include('includes/header') %>
+<%- include('includes/header', { pageStyles: ['login.css'] }) %>
 
   <body>
+    <div class="login-page">
+      <div class="login-container">
 
-    <div>LOGIN PAGE</div>
+        <div class="login-brand">
+          <a href="/admin" aria-label="FitZone home">
+            <h1>FIT<span>ZONE</span></h1>
+            <p>FITNESS MANAGEMENT SYSTEM</p>
+          </a>
+        </div>
 
+        <div class="login-frame">
+
+          <div class="login-top">
+            <div class="login-icon">
+              <i class="fas fa-user-shield"></i>
+            </div>
+
+            <h2>Welcome Back!</h2>
+            <p>Sign in to access your FitZone dashboard.</p>
+          </div>
+
+          <form action="/admin/login" method="POST">
+
+            <div class="login-input-frame">
+
+              <div class="login-input-container">
+                <label for="memberNick">Username</label>
+                <input type="text" id="memberNick" name="memberNick" class="member-nick"
+                  placeholder="Enter your username" autocomplete="username" required />
+              </div>
+
+              <div class="login-input-container">
+                <label for="memberPassword">Password</label>
+                <div class="password-field">
+                  <input type="password" id="memberPassword" name="memberPassword" class="member-password"
+                    placeholder="Enter your password" autocomplete="current-password" required />
+                  <button class="password-toggle" type="button" data-password-toggle aria-controls="memberPassword"
+                    aria-label="Show password" aria-pressed="false">
+                    <i class="fas fa-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <button class="login-btn btn" name="login" type="submit">
+              <span>Sign In</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+
+          </form>
+
+          <div class="login-bottom">
+            <p>
+              Don't have an account?
+              <a href="/admin/signup">Create Account</a>
+            </p>
+
+            <a href="/admin" class="back-home">
+              <i class="fas fa-arrow-left"></i>
+              Back to Home
+            </a>
+          </div>
+
+        </div>
+
+        <div class="login-footer">
+          <p>© 2026 FitZone. All rights reserved.</p>
+        </div>
+
+      </div>
+    </div>
+    <script type="text/javascript" src="/js/login.js"></script>
   </body>
 
   <%- include('includes/footer') %>

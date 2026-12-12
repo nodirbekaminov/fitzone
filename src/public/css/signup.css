@@ -1,0 +1,339 @@
+/* ==============================
+   FITZONE SIGNUP PAGE
+================================ */
+
+.signup-container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #f5f7fb;
+  font-family: 'Poppins', sans-serif;
+}
+
+.signup-container a {
+  text-decoration: none;
+  color: #6366f1;
+  transition: color 0.2s ease;
+}
+
+.signup-container a:hover {
+  color: #4f46e5;
+}
+
+/* Signup Card */
+
+.signup-container .signup-frame {
+  position: relative;
+  width: 650px;
+  max-width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 35px;
+  box-shadow: 0 10px 35px rgba(21, 27, 46, 0.08);
+  border: 1px solid #edf0f5;
+}
+
+/* Header */
+
+.signup-container .signup-top {
+  width: 100%;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.signup-container .signup-top span {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #151b2e;
+}
+
+.signup-container .signup-top div {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.signup-container .signup-top p {
+  margin-top: 12px;
+  margin-bottom: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* Input Rows */
+
+.signup-container .signup-frame .sign-input-frame {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+}
+
+.signup-container .sign-input-frame .sign-up-frame {
+  position: relative;
+  margin-top: 18px;
+  width: 49%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.signup-container .sign-up-frame label {
+  margin-bottom: 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.signup-container .sign-up-frame input {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  padding: 0 15px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  outline: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  color: #151b2e;
+  transition: all 0.2s ease;
+}
+
+.signup-container .sign-up-frame input:focus {
+  background: #ffffff;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.signup-container .sign-up-frame input::placeholder {
+  color: #9ca3af;
+}
+
+/* Profile Image */
+
+.signup-container .signup-input-frame {
+  width: 100%;
+}
+
+.signup-container .media-frame {
+  position: relative;
+  margin-top: 25px;
+  width: 100%;
+  min-height: 180px;
+  height: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+}
+
+.signup-container .media-frame .upload-img-frame {
+  position: relative;
+  width: 155px;
+  height: 155px;
+  flex-shrink: 0;
+  display: flex;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+}
+
+.signup-container .upload-img-frame .delete-img {
+  position: absolute;
+  width: 37px;
+  height: 37px;
+  right: 5%;
+  top: 5%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  box-shadow: 0 6px 15px rgba(64, 79, 104, 0.05);
+  border-radius: 8px;
+}
+
+.signup-container .media-frame .upload-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.signup-container .media-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #151b2e;
+}
+
+/* File Upload */
+
+.signup-container .file-box {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+}
+
+.signup-container .file-box input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.signup-container .file-box label {
+  margin-bottom: 0;
+  width: 130px;
+  min-width: 130px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #6366f1;
+  border-radius: 0 8px 8px 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.signup-container .file-box label:hover {
+  background: #4f46e5;
+}
+
+.signup-container .file-box .upload-name {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  display: flex;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.signup-container .thumbnail-desc {
+  margin-top: 15px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  line-height: 20px;
+  color: #9ca3af;
+}
+
+/* Signup Button */
+
+.signup-container .signup-btn {
+  width: 100%;
+  height: 48px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 8px;
+  background: #6366f1;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.signup-container .signup-btn:hover {
+  background: #4f46e5;
+  box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .signup-container {
+    padding: 20px 12px;
+  }
+
+  .signup-container .signup-frame {
+    padding: 25px 18px;
+  }
+
+  .signup-container .signup-frame .sign-input-frame {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .signup-container .sign-input-frame .sign-up-frame {
+    width: 100%;
+  }
+
+  .signup-container .media-frame {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .signup-container .media-frame .upload-img-frame {
+    width: 130px;
+    height: 130px;
+  }
+
+  .signup-container .media-frame .upload-container {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .signup-container .file-box {
+    max-width: 100%;
+  }
+}
+
+/* FitZone branded signup layout */
+.signup-container {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(99, 102, 241, .2), transparent 32%),
+    linear-gradient(135deg, #151b2e, #202b46);
+}
+.signup-container .signup-frame { color: #f7f8ff; background: rgba(31, 41, 67, .95); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.3); }
+.signup-brand { margin: 0 0 24px; text-align: center; }
+.signup-brand a { display: inline-flex; flex-direction: column; align-items: center; color: #fff; text-decoration: none; }
+.signup-brand strong { font-size: 25px; font-weight: 800; letter-spacing: .6px; }
+.signup-brand strong span { color: #818cf8; }
+.signup-brand small { display: block; margin-top: 3px; color: #aab4c7; font-size: 9px; font-weight: 600; letter-spacing: 2px; }
+.signup-container .signup-top span { color: #fff; font-size: 24px; }
+.signup-container .signup-top div, .signup-container .signup-top p { color: #b6bfd3; }
+.signup-container .signup-top a { color: #a5a8ff; }
+.signup-container .sign-up-frame label, .signup-container .media-text { color: #dce2f1; }
+.signup-container .sign-up-frame input { color: #f5f6ff; background: #171f35; border-color: #38435f; }
+.signup-container .sign-up-frame input::placeholder { color: #818ca7; }
+.signup-container .sign-up-frame input:focus { background: #171f35; border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129,140,248,.15); }
+.signup-container .password-field { position: relative; width: 100%; }
+.signup-container .password-field input { padding-right: 48px; }
+.signup-container .password-toggle { position: absolute; top: 50%; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 7px; color: #aab4c7; background: transparent; cursor: pointer; }
+.signup-container .password-toggle:hover { color: #fff; background: rgba(255,255,255,.08); }
+.signup-container .password-toggle:focus-visible { outline: 2px solid #818cf8; outline-offset: 1px; }
+.signup-container .media-frame .upload-img-frame { background: #171f35; border-color: #38435f; }
+.signup-container .file-box .upload-name { color: #aeb8ce; background: #171f35; border-color: #38435f; }
+.signup-container .thumbnail-desc { color: #929db6; }
+.signup-container .file-box label { background: #6366f1; }
+.signup-container .signup-btn { background: #6366f1; }
+.signup-container .signup-btn:hover { background: #4f46e5; }
