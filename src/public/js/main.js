@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const themeIcon = themeToggle.querySelector('i') || document.createElement('i');
+  themeIcon.classList.add('fas');
   themeIcon.setAttribute('aria-hidden', 'true');
   if (!themeIcon.parentElement) themeToggle.append(themeIcon);
 
