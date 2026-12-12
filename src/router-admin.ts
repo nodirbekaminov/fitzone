@@ -50,4 +50,10 @@ routerAdmin.get(
   adminController.getUsers
 );
 
+routerAdmin.post(
+  '/user/edit',
+  adminController.verifyRestaurant,
+  adminController.updateChosenUser
+);
+
 export default routerAdmin;
