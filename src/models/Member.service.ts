@@ -75,6 +75,35 @@ class MemberService {
     return result;
   }
 
+  public async updateMember(
+    member: Member,
+    input: MemberUpdateInput
+  ): Promise<Member> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const updates: Partial<MemberUpdateInput> = {};
+
+    if (input.memberNick !== undefined) updates.memberNick = input.memberNick;
+    if (input.memberPhone !== undefined) updates.memberPhone = input.memberPhone;
+    if (input.memberAddress !== undefined)
+      updates.memberAddress = input.memberAddress;
+    if (input.memberDesc !== undefined) updates.memberDesc = input.memberDesc;
+    if (input.memberImage !== undefined) updates.memberImage = input.memberImage;
+    if (input.memberPassword) {
+      const salt = await bcrypt.genSalt();
+      updates.memberPassword = await bcrypt.hash(input.memberPassword, salt);
+    }
+
+    const result = await this.memberModel
+      .findOneAndUpdate({ _id: memberId }, updates, {
+        new: true,
+        runValidators: true,
+      })
+      .exec();
+    if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+
+    return result;
+  }
+
   /*  SSR */
 
   public async processSignup(input: MemberInput): Promise<Member> {
