@@ -15,7 +15,9 @@ routerAdmin.get('/logout', adminController.logout);
 routerAdmin.get('/check-me', adminController.checkAuthSession);
 
 /*  PRODUCT */
-
+routerAdmin.get('/product/all', productController.getAllProducts);
+routerAdmin.post('/product/create', productController.createNewProduct);
+routerAdmin.post('/product/:id', productController.updateChosenProduct);
 /*  USER */
 
 export default routerAdmin;
