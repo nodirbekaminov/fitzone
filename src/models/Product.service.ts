@@ -1,8 +1,11 @@
 import { shapeIntoMongooseObjectId } from '../libs/config';
+import { ProductStatus } from '../libs/enums/product.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
+import { T } from '../libs/types/common';
 import {
   Product,
   ProductInput,
+  ProductInquiry,
   ProductUpdateInput,
 } from '../libs/types/product';
 import ProductModel from '../schemas/Product.model';
@@ -15,6 +18,30 @@ class ProductService {
   }
 
   /* SPA */
+
+  public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
+    const match: T = { productStatus: ProductStatus.PROCESS };
+    if (inquiry.productCollection)
+      match.productCollection = inquiry.productCollection;
+    if (inquiry.search) {
+      const escapedSearch = inquiry.search.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        '\\$&'
+      );
+      match.productName = { $regex: escapedSearch, $options: 'i' };
+    }
+
+    const sort =
+      inquiry.order === 'productPrice'
+        ? { productPrice: 1 as const }
+        : { productViews: -1 as const };
+    return this.productModel
+      .find(match)
+      .sort(sort)
+      .skip((inquiry.page - 1) * inquiry.limit)
+      .limit(inquiry.limit)
+      .exec();
+  }
 
   /* SSR */
 

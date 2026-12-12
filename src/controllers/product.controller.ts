@@ -3,12 +3,41 @@ import Errors, { HttpCode, Message } from '../libs/Error';
 import { T } from '../libs/types/common';
 import ProductService from '../models/Product.service';
 import { AdminRequest } from '../libs/types/member';
-import { ProductInput } from '../libs/types/product';
+import { ProductInput, ProductInquiry } from '../libs/types/product';
+import { ProductCollection } from '../libs/enums/product.enum';
 
 const productService = new ProductService();
 const productController: T = {};
 
 /* SPA */
+
+productController.getProducts = async (req: Request, res: Response) => {
+  try {
+    const rawPage = Number(req.query.page);
+    const rawLimit = Number(req.query.limit);
+    const order = String(req.query.order);
+    const collection = String(req.query.productCollection);
+    const inquiry: ProductInquiry = {
+      order: order === 'productPrice' ? 'productPrice' : 'productViews',
+      page: Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1,
+      limit:
+        Number.isInteger(rawLimit) && rawLimit > 0
+          ? Math.min(rawLimit, 50)
+          : 12,
+    };
+
+    if (Object.values(ProductCollection).includes(collection as ProductCollection))
+      inquiry.productCollection = collection as ProductCollection;
+    if (typeof req.query.search === 'string')
+      inquiry.search = req.query.search.trim();
+
+    const result = await productService.getProducts(inquiry);
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
 
 /* SSR */
 
