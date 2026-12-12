@@ -1,6 +1,7 @@
 import { shapeIntoMongooseObjectId } from '../libs/config';
 import { ProductStatus } from '../libs/enums/product.enum';
 import Errors, { HttpCode, Message } from '../libs/Error';
+import { ObjectId } from 'mongoose';
 import { T } from '../libs/types/common';
 import {
   Product,
@@ -41,6 +42,22 @@ class ProductService {
       .skip((inquiry.page - 1) * inquiry.limit)
       .limit(inquiry.limit)
       .exec();
+  }
+
+  public async getProduct(
+    memberId: ObjectId | null,
+    id: string
+  ): Promise<Product> {
+    const productId = shapeIntoMongooseObjectId(id);
+    const result = await this.productModel
+      .findOne({
+        _id: productId,
+        productStatus: ProductStatus.PROCESS,
+      })
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    return result;
   }
 
   /* SSR */
