@@ -3,7 +3,12 @@ import { NextFunction, Request, Response } from 'express';
 import Errors, { HttpCode, Message } from '../libs/Error';
 import MemberService from '../models/Member.service';
 import AuthService from '../models/Auth.service';
-import { ExtendedRequest, LoginInput, MemberInput } from '../libs/types/member';
+import {
+  ExtendedRequest,
+  LoginInput,
+  Member,
+  MemberInput,
+} from '../libs/types/member';
 import { AUTH_TIMER } from '../libs/config';
 
 const memberService = new MemberService();
@@ -60,6 +65,18 @@ const memberController: T = {
     try {
       res.clearCookie('accessToken');
       res.status(HttpCode.OK).json({ logout: true });
+    } catch (err) {
+      if (err instanceof Errors) res.status(err.code).json(err);
+      else res.status(Errors.standard.code).json(Errors.standard);
+    }
+  },
+
+  getMemberDetail: async (req: ExtendedRequest, res: Response) => {
+    try {
+      if (!req.member)
+        throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
+      const result = await memberService.getMemberDetail(req.member as Member);
+      res.status(HttpCode.OK).json(result);
     } catch (err) {
       if (err instanceof Errors) res.status(err.code).json(err);
       else res.status(Errors.standard.code).json(Errors.standard);
