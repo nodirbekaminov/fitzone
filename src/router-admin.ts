@@ -44,4 +44,10 @@ routerAdmin.post(
 
 /*  USER */
 
+routerAdmin.get(
+  '/user/all',
+  adminController.verifyRestaurant,
+  adminController.getUsers
+);
+
 export default routerAdmin;
