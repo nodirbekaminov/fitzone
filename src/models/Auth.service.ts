@@ -28,6 +28,11 @@ class AuthService {
       );
     });
   }
+
+  public async checkAuth(token: string): Promise<Member> {
+    const result = jwt.verify(token, this.secretToken) as Member;
+    return result;
+  }
 }
 
 export default AuthService;

@@ -1,6 +1,6 @@
 import { T } from '../libs/types/common';
 import { Request, Response } from 'express';
-import Errors, { HttpCode } from '../libs/Error';
+import Errors, { HttpCode, Message } from '../libs/Error';
 import MemberService from '../models/Member.service';
 import AuthService from '../models/Auth.service';
 import { LoginInput, MemberInput } from '../libs/types/member';
@@ -50,6 +50,20 @@ const memberController: T = {
         httpOnly: false,
       });
       res.status(HttpCode.OK).json({ member, accessToken });
+    } catch (err) {
+      if (err instanceof Errors) res.status(err.code).json(err);
+      else res.status(Errors.standard.code).json(Errors.standard);
+    }
+  },
+
+  verifyAuth: async (req: Request, res: Response) => {
+    try {
+      const token = req.cookies?.accessToken;
+      if (!token)
+        throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
+
+      const member = await authService.checkAuth(token);
+      res.status(HttpCode.OK).json({ member });
     } catch (err) {
       if (err instanceof Errors) res.status(err.code).json(err);
       else res.status(Errors.standard.code).json(Errors.standard);
