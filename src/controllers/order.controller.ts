@@ -2,7 +2,11 @@ import { Response } from 'express';
 import Errors, { HttpCode, Message } from '../libs/Error';
 import { T } from '../libs/types/common';
 import { ExtendedRequest } from '../libs/types/member';
-import { OrderInquiry, OrderItemInput } from '../libs/types/order';
+import {
+  OrderInquiry,
+  OrderItemInput,
+  OrderUpdateInput,
+} from '../libs/types/order';
 import { OrderStatus } from '../libs/enums/order.enum';
 import OrderService from '../models/Order.service';
 
@@ -51,6 +55,24 @@ orderController.getMyOrders = async (
         : OrderStatus.PROCESS,
     };
     const result = await orderService.getMyOrders(req.member, inquiry);
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+
+orderController.updateOrder = async (
+  req: ExtendedRequest,
+  res: Response
+) => {
+  try {
+    if (!req.member)
+      throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
+    const result = await orderService.updateOrder(
+      req.member,
+      req.body as OrderUpdateInput
+    );
     res.status(HttpCode.OK).json(result);
   } catch (err) {
     if (err instanceof Errors) res.status(err.code).json(err);
