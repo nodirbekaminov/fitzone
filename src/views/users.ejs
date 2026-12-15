@@ -8,9 +8,10 @@
       <% } else { %>
         <% const normalizeAdminImage = (imagePath) => {
           const normalized = String(imagePath || '').replace(/\\/g, '/');
+          if (/^(https?:)?\/\//i.test(normalized)) return normalized;
           const marker = normalized.toLowerCase().lastIndexOf('/uploads/');
           const relative = marker >= 0 ? normalized.slice(marker + 1) : normalized.toLowerCase().startsWith('uploads/') ? normalized : '';
-          return relative ? '/' + relative.replace(/^\/+/, '') : '';
+          return relative ? '/' + relative.replace(/^\/+/, '') : normalized.startsWith('/') ? normalized : '';
         }; %>
         <% const currentAdminImage = normalizeAdminImage(member.memberImage); %>
         <aside class="sidebar">
@@ -65,7 +66,9 @@
                     <% users.forEach((user, index) => { %>
                       <tr data-member-id="<%= user._id %>">
                         <td class="member-row-number"><%= index + 1 %></td>
-                        <td><span class="member-name-cell"><span class="member-initial" aria-hidden="true"><%= String(user.memberNick || '?').charAt(0).toUpperCase() %></span><%= user.memberNick %></span></td>
+                        <% const memberImage = normalizeAdminImage(user.memberImage); %>
+                        <% const memberPortrait = memberImage || 'https://i.pravatar.cc/96?u=' + encodeURIComponent(String(user._id || user.memberNick || index)); %>
+                        <td><span class="member-name-cell"><img class="member-avatar-thumb" src="<%= memberPortrait %>" data-fallback="/img/profile-placeholder.svg" alt="" aria-hidden="true" /><span><%= user.memberNick %></span></span></td>
                         <td><%= user.memberPhone || '—' %></td>
                         <td><select class="spec-select member-status" aria-label="Status for <%= user.memberNick %>">
                           <option value="ACTIVE" <%= user.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>

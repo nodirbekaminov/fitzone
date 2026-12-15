@@ -110,85 +110,6 @@ class MemberService {
     return result;
   }
 
-  public async getTopUsers(): Promise<Member[]> {
-    const result = await this.memberModel
-      .find({
-        memberType: MemberType.USER,
-        memberStatus: MemberStatus.ACTIVE,
-        memberPoints: { $gte: 1 },
-      })
-      .sort({ memberPoints: -1 })
-      .limit(4)
-      .exec();
-
-    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-    return result;
-  }
-
-  public async getAdmin(): Promise<Member> {
-    const result = await this.memberModel
-      .findOne({
-        memberType: MemberType.ADMIN,
-        memberStatus: MemberStatus.ACTIVE,
-      })
-      .lean()
-      .exec();
-
-    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-    return result;
-  }
-
-  public async updateAdminProfile(
-    member: Member,
-    input: { memberPhone: string; memberImage?: string }
-  ): Promise<Member> {
-    const memberPhone = input.memberPhone.trim();
-    if (!memberPhone)
-      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
-
-    const updates: { memberPhone: string; memberImage?: string } = {
-      memberPhone,
-    };
-    if (input.memberImage) updates.memberImage = input.memberImage;
-
-    try {
-      const result = await this.memberModel
-        .findOneAndUpdate(
-          { _id: member._id, memberType: MemberType.ADMIN },
-          { $set: updates },
-          { new: true, runValidators: true }
-        )
-        .exec();
-
-      if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
-
-      return result;
-    } catch (err: any) {
-      if (err instanceof Errors) throw err;
-      if (err?.code === 11000)
-        throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
-      throw err;
-    }
-  }
-
-  public async addUserPoint(member: Member, point: number): Promise<Member> {
-    const memberId = shapeIntoMongooseObjectId(member._id);
-    const result = await this.memberModel
-      .findOneAndUpdate(
-        {
-          _id: memberId,
-          memberType: MemberType.USER,
-          memberStatus: MemberStatus.ACTIVE,
-        },
-        { $inc: { memberPoints: point } },
-        { new: true }
-      )
-      .exec();
-
-    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
-    return result;
-  }
-
   /*  SSR */
 
   public async processSignup(input: MemberInput): Promise<Member> {
@@ -282,6 +203,84 @@ class MemberService {
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
 
     return result;
+  }
+  public async getTopUsers(): Promise<Member[]> {
+    const result = await this.memberModel
+      .find({
+        memberType: MemberType.USER,
+        memberStatus: MemberStatus.ACTIVE,
+        memberPoints: { $gte: 1 },
+      })
+      .sort({ memberPoints: -1 })
+      .limit(4)
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    return result;
+  }
+
+  public async getAdmin(): Promise<Member> {
+    const result = await this.memberModel
+      .findOne({
+        memberType: MemberType.ADMIN,
+        memberStatus: MemberStatus.ACTIVE,
+      })
+      .lean()
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    return result;
+  }
+
+  public async addUserPoint(member: Member, point: number): Promise<Member> {
+    const memberId = shapeIntoMongooseObjectId(member._id);
+    const result = await this.memberModel
+      .findOneAndUpdate(
+        {
+          _id: memberId,
+          memberType: MemberType.USER,
+          memberStatus: MemberStatus.ACTIVE,
+        },
+        { $inc: { memberPoints: point } },
+        { new: true }
+      )
+      .exec();
+
+    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
+    return result;
+  }
+
+  public async updateAdminProfile(
+    member: Member,
+    input: { memberPhone: string; memberImage?: string }
+  ): Promise<Member> {
+    const memberPhone = input.memberPhone.trim();
+    if (!memberPhone)
+      throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+    const updates: { memberPhone: string; memberImage?: string } = {
+      memberPhone,
+    };
+    if (input.memberImage) updates.memberImage = input.memberImage;
+
+    try {
+      const result = await this.memberModel
+        .findOneAndUpdate(
+          { _id: member._id, memberType: MemberType.ADMIN },
+          { $set: updates },
+          { new: true, runValidators: true }
+        )
+        .exec();
+
+      if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+      return result;
+    } catch (err: any) {
+      if (err instanceof Errors) throw err;
+      if (err?.code === 11000)
+        throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE);
+      throw err;
+    }
   }
 }
 

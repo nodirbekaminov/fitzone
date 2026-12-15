@@ -26,27 +26,39 @@ class ProductService {
   /* SPA */
 
   public async getProducts(inquiry: ProductInquiry): Promise<Product[]> {
-    const match: T = { productStatus: ProductStatus.PROCESS };
-    if (inquiry.productCollection)
+    const match: T = {
+      productStatus: ProductStatus.PROCESS,
+    };
+
+    if (inquiry.productCollection) {
       match.productCollection = inquiry.productCollection;
+    }
+
     if (inquiry.search) {
       const escapedSearch = inquiry.search.replace(
         /[.*+?^${}()|[\]\\]/g,
         '\\$&'
       );
-      match.productName = { $regex: escapedSearch, $options: 'i' };
+
+      match.productName = {
+        $regex: escapedSearch,
+        $options: 'i',
+      };
     }
 
     const sort =
       inquiry.order === 'productPrice'
         ? { productPrice: 1 as const }
         : { productViews: -1 as const };
-    return this.productModel
+
+    const products = await this.productModel
       .find(match)
       .sort(sort)
       .skip((inquiry.page - 1) * inquiry.limit)
       .limit(inquiry.limit)
       .exec();
+
+    return products;
   }
 
   public async getProduct(
@@ -54,6 +66,7 @@ class ProductService {
     id: string
   ): Promise<Product> {
     const productId = shapeIntoMongooseObjectId(id);
+
     let result = await this.productModel
       .findOne({
         _id: productId,
@@ -61,7 +74,9 @@ class ProductService {
       })
       .exec();
 
-    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    if (!result) {
+      throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    }
 
     if (memberId) {
       const input: ViewInput = {
@@ -69,7 +84,9 @@ class ProductService {
         viewRefId: productId,
         viewGroup: ViewGroup.PRODUCT,
       };
+
       const isFirstView = await this.viewService.registerMemberView(input);
+
       if (isFirstView) {
         const updatedProduct = await this.productModel
           .findByIdAndUpdate(
@@ -78,11 +95,15 @@ class ProductService {
             { new: true }
           )
           .exec();
-        if (!updatedProduct)
+
+        if (!updatedProduct) {
           throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+        }
+
         result = updatedProduct;
       }
     }
+
     return result;
   }
 
@@ -90,31 +111,61 @@ class ProductService {
 
   public async getAllProducts(): Promise<Product[]> {
     const result = await this.productModel.find().exec();
-    if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+    if (!result) {
+      throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+    }
+
     return result;
   }
 
+  /* CREATE PRODUCT */
+
   public async createNewProduct(input: ProductInput): Promise<Product> {
     try {
-      return await this.productModel.create(input);
+      const productData: ProductInput = {
+        ...input,
+        productStatus: ProductStatus.PROCESS,
+        productViews: 0,
+      };
+
+      const newProduct = await this.productModel.create(productData);
+
+      console.log(
+        'New product created:',
+        newProduct.productName,
+        newProduct.productStatus
+      );
+
+      return newProduct;
     } catch (err) {
       console.error('Error, model: createNewProduct', err);
+
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
     }
   }
+
+  /* UPDATE PRODUCT */
 
   public async updateChosenProduct(
     id: string,
     input: ProductUpdateInput
   ): Promise<Product> {
-    id = shapeIntoMongooseObjectId(id);
+    const productId = shapeIntoMongooseObjectId(id);
+
     const result = await this.productModel
-      .findOneAndUpdate({ _id: id }, input, { new: true })
+      .findOneAndUpdate({ _id: productId }, input, {
+        new: true,
+        runValidators: true,
+      })
       .exec();
 
-    if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+    if (!result) {
+      throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+    }
 
-    console.log('result:', result);
+    console.log('Updated product:', result.productName);
+
     return result;
   }
 }

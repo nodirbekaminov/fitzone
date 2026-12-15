@@ -26,7 +26,9 @@ productController.getProducts = async (req: Request, res: Response) => {
           : 12,
     };
 
-    if (Object.values(ProductCollection).includes(collection as ProductCollection))
+    if (
+      Object.values(ProductCollection).includes(collection as ProductCollection)
+    )
       inquiry.productCollection = collection as ProductCollection;
     if (typeof req.query.search === 'string')
       inquiry.search = req.query.search.trim();

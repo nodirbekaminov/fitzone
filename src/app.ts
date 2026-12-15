@@ -10,64 +10,70 @@ import session from 'express-session';
 import ConnectMongoDB from 'connect-mongodb-session';
 import { T } from './libs/types/common';
 
+// MongoDB Session Store
 const MongoDBStore = ConnectMongoDB(session);
+
 const store = new MongoDBStore({
   uri: String(process.env.MONGO_URL),
   collection: 'sessions',
 });
 
-/**  1. ENTERANCE **/
-const app = express();
-const spaOrigins = (process.env.SPA_ORIGINS || 'http://localhost:3000')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-const spaCors = cors({
-  credentials: true,
-  origin: (origin, callback) => {
-    callback(null, !origin || spaOrigins.includes(origin));
-  },
-});
+/** 1. ENTRANCE **/
 
-app.use(express.static(path.join(__dirname, 'public'))); // Public Folder
-app.use('/uploads', express.static('./uploads')); // Uploads Folder
-app.use(express.urlencoded({ extended: true })); // Traditional API
-app.use(express.json()); // Rest API
-app.use('/member', spaCors);
-app.use('/product', spaCors);
-app.use('/order', spaCors);
+const app = express();
+
+// Static files
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static('./uploads'));
+
+// Body parsers
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+// CORS configuration for React SPA
+app.use(
+  cors({
+    credentials: true,
+    origin: true,
+  })
+);
+
+// Middlewares
 app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT));
 
-/**  2. SESSIONS **/ // Authentication & Authorization => Tamg'a
+/** 2. SESSIONS **/
 
 app.use(
   session({
     secret: String(process.env.SESSION_SECRET),
     cookie: {
-      maxAge: 1000 * 3600 * 3, // 1 week
+      maxAge: 1000 * 3600 * 6, // 6 hours
     },
     store: store,
-    resave: true, // 10:30 auth = > 13:30
+    resave: true,
     saveUninitialized: true,
   })
 );
 
+// Current member session
 app.use(function (req, res, next) {
   const sessionInstance = req.session as T;
   res.locals.member = sessionInstance.member;
   next();
 });
 
-/**  3. VIEWS    **/
+/** 3. VIEWS **/
+
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
-/**  4. ROUTERS **/
-// BSSR: EJS
+/** 4. ROUTERS **/
 
-// BSSR: EJS
+// SSR: EJS Admin Panel
 app.use('/admin', routerAdmin);
-app.use('/', router); // SPA: REACT
+
+// SSR + REST API
+app.use('/', router);
 
 export default app;

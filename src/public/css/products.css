@@ -183,6 +183,29 @@ body {
   font-weight: 600;
 }
 
+.products-container .product-name-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 175px;
+  text-align: left;
+}
+
+.products-container .product-thumbnail {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #25263b;
+}
+
+.products-container .product-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* New Product Button */
 
 .products-container #process-btn {

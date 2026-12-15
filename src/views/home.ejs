@@ -1,7 +1,7 @@
 <%- include('includes/header', { pageStyles: ['home.css'] }) %>
 
   <body>
-    <div class="home-container">
+    <div class="home-container <%= member ? 'admin-page' : '' %>">
 
       <% if (member) { %>
         <% const normalizeAdminImage = (imagePath) => {
@@ -19,12 +19,12 @@
             <p>ADMIN PANEL</p>
           </a>
 
-          <div class="navigation-menu">
+          <nav class="navigation-menu" aria-label="Main navigation">
             <p class="sidebar-heading">MENU</p>
 
             <ul class="sidebar-nav">
               <li class="nav-item">
-                <a class="nav-link active" href="/admin">
+                <a class="nav-link active" href="/admin" aria-current="page">
                   <i class="fas fa-th-large"></i>
                   Dashboard
                 </a>
@@ -61,7 +61,7 @@
                 </a>
               </li>
             </ul>
-          </div>
+          </nav>
 
           <div class="sidebar-footer">
             <div class="sidebar-footer-icon">

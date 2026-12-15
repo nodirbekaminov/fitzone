@@ -3,9 +3,10 @@
   <body>
     <% const normalizeAdminImage = (imagePath) => {
       const normalized = String(imagePath || '').replace(/\\/g, '/');
+      if (/^(https?:)?\/\//i.test(normalized)) return normalized;
       const marker = normalized.toLowerCase().lastIndexOf('/uploads/');
       const relative = marker >= 0 ? normalized.slice(marker + 1) : normalized.toLowerCase().startsWith('uploads/') ? normalized : '';
-      return relative ? '/' + relative.replace(/^\/+/, '') : '';
+      return relative ? '/' + relative.replace(/^\/+/, '') : normalized.startsWith('/') ? normalized : '';
     }; %>
     <% const currentAdminImage = normalizeAdminImage(member && member.memberImage); %>
     <div class="home-container admin-page">
@@ -64,11 +65,15 @@
                     <% products.forEach((product, index) => { %>
                       <tr>
                         <td><%= index + 1 %></td>
-                        <td class="product-name-cell"><%= product.productName %></td>
+                        <% const firstProductImage = Array.isArray(product.productImages) ? normalizeAdminImage(product.productImages[0]) : ''; %>
+                        <td class="product-name-cell"><span class="product-name-content">
+                          <img class="product-thumbnail" src="<%= firstProductImage || '/img/upload-placeholder.svg' %>" data-fallback="/img/upload-placeholder.svg" alt="<%= firstProductImage ? product.productName + ' product' : '' %>" <%= firstProductImage ? '' : 'aria-hidden="true"' %> />
+                          <span class="product-name-text"><%= product.productName %></span>
+                        </span></td>
                         <td><%= product.productCollection %></td>
                         <td><%= product.productSize || '—' %></td>
                         <td><%= ['SUPPLEMENT', 'PROTEIN', 'VITAMIN'].includes(product.productCollection) && product.productVolume ? `${product.productVolume} L` : '—' %></td>
-                        <td>$<%= Number(product.productPrice || 0).toLocaleString('en-US') %></td>
+                        <td><%= new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS', maximumFractionDigits: 0 }).format(Number(product.productPrice || 0)) %></td>
                         <td><%= product.productLeftCount %></td>
                         <td>
                           <select class="spec-select product-status" aria-label="Status for <%= product.productName %>" data-id="<%= product._id %>">

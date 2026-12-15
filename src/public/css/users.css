@@ -222,6 +222,16 @@
   transition: all 0.2s ease;
 }
 
+.users-container .member-avatar-thumb {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: #25263b;
+}
+
 .users-container .spec-select:focus {
   border-color: #6366f1;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
