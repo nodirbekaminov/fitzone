@@ -54,7 +54,7 @@
                     <th scope="col">Category</th>
                     <th scope="col">Size</th>
                     <th scope="col">Volume</th>
-                    <th scope="col">Price</th>
+                    <th scope="col">Price (USD)</th>
                     <th scope="col">Stock</th>
                     <th scope="col">Status</th>
                   </tr>
@@ -73,7 +73,7 @@
                         <td><%= product.productCollection %></td>
                         <td><%= product.productSize || '—' %></td>
                         <td><%= ['SUPPLEMENT', 'PROTEIN', 'VITAMIN'].includes(product.productCollection) && product.productVolume ? `${product.productVolume} L` : '—' %></td>
-                        <td><%= new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS', maximumFractionDigits: 0 }).format(Number(product.productPrice || 0)) %></td>
+                        <td><%= new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(product.productPrice || 0)) %></td>
                         <td><%= product.productLeftCount %></td>
                         <td>
                           <select class="spec-select product-status" aria-label="Status for <%= product.productName %>" data-id="<%= product._id %>">
@@ -122,8 +122,8 @@
             <div class="half-input-frame">
 
               <div class="half-input">
-                <label>Product Price *</label>
-                <input type="number" placeholder="Enter price" name="productPrice" class="product-price" min="0"
+                <label>Product Price (USD) *</label>
+                <input type="number" placeholder="e.g. 49.99" name="productPrice" class="product-price" min="0" step="0.01"
                   required />
               </div>
 

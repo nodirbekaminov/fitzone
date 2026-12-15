@@ -1,6 +1,7 @@
 import express from 'express';
 const router = express.Router();
 import memberController from './controllers/member.controller';
+import membershipController from './controllers/membership.controller';
 import uploader from './libs/utils/uploader';
 import productController from './controllers/product.controller';
 import orderController from './controllers/order.controller';
@@ -28,6 +29,16 @@ router.post(
   memberController.verifyAuth,
   uploader('members').single('memberImage'),
   memberController.updateMember
+);
+router.get(
+  '/member/membership',
+  memberController.verifyAuth,
+  membershipController.getMembership
+);
+router.post(
+  '/member/membership/test',
+  memberController.verifyAuth,
+  membershipController.activateTestMembership
 );
 router.get('/member/top-users', memberController.getTopUsers);
 router.get('/member/admin', memberController.getAdmin);

@@ -46,10 +46,6 @@ class AdminService {
       { status: OrderStatus.PROCESS, label: 'Processing' },
       { status: OrderStatus.FINISH, label: 'Finished' },
     ];
-    const maxCount = Math.max(
-      0,
-      ...statuses.map(({ status }) => countByStatus.get(status) ?? 0)
-    );
 
     return {
       totalMembers,
@@ -62,7 +58,7 @@ class AdminService {
           status,
           label,
           count,
-          percent: maxCount === 0 ? 0 : Math.round((count / maxCount) * 100),
+          percent: totalOrders === 0 ? 0 : Math.round((count / totalOrders) * 100),
         };
       }),
     };

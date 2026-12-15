@@ -67,7 +67,7 @@
                       <tr data-member-id="<%= user._id %>">
                         <td class="member-row-number"><%= index + 1 %></td>
                         <% const memberImage = normalizeAdminImage(user.memberImage); %>
-                        <% const memberPortrait = memberImage || 'https://i.pravatar.cc/96?u=' + encodeURIComponent(String(user._id || user.memberNick || index)); %>
+                        <% const memberPortrait = memberImage || '/img/profile-placeholder.svg'; %>
                         <td><span class="member-name-cell"><img class="member-avatar-thumb" src="<%= memberPortrait %>" data-fallback="/img/profile-placeholder.svg" alt="" aria-hidden="true" /><span><%= user.memberNick %></span></span></td>
                         <td><%= user.memberPhone || '—' %></td>
                         <td><select class="spec-select member-status" aria-label="Status for <%= user.memberNick %>">

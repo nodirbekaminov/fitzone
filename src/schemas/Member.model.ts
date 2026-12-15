@@ -1,6 +1,25 @@
 import mongoose, { Schema } from 'mongoose';
 import { MemberStatus, MemberType } from '../libs/enums/member.enum';
 
+const membershipSchema = new Schema(
+  {
+    planId: {
+      type: String,
+      enum: ['starter', 'unlimited', 'performance'],
+      required: true,
+    },
+    planName: { type: String, required: true },
+    price: { type: Number, required: true },
+    currency: { type: String, enum: ['USD'], required: true },
+    status: { type: String, enum: ['ACTIVE'], required: true },
+    startedAt: { type: Date, required: true },
+    expiresAt: { type: Date, required: true },
+    paymentMethod: { type: String, enum: ['TEST'], required: true },
+    paymentReference: { type: String, required: true },
+  },
+  { _id: false }
+);
+
 // Schema First & Code First
 
 const memberSchema = new Schema(
@@ -45,6 +64,12 @@ const memberSchema = new Schema(
 
     memberImage: {
       type: String,
+    },
+
+    memberMembership: {
+      type: membershipSchema,
+      select: false,
+      default: undefined,
     },
 
     memberPoints: {

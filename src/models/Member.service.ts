@@ -22,7 +22,13 @@ class MemberService {
 
   public async signup(input: MemberInput): Promise<Member> {
     const userInput: MemberInput = {
-      ...input,
+      memberNick: input.memberNick,
+      memberPhone: input.memberPhone,
+      memberPassword: input.memberPassword,
+      memberAddress: input.memberAddress,
+      memberDesc: input.memberDesc,
+      memberImage: input.memberImage,
+      memberPoints: input.memberPoints,
       memberType: MemberType.USER,
       memberStatus: MemberStatus.ACTIVE,
     };
@@ -140,7 +146,11 @@ class MemberService {
   public async processLogin(input: LoginInput): Promise<Member> {
     const member = await this.memberModel
       .findOne(
-        { memberNick: input.memberNick },
+        {
+          memberNick: input.memberNick,
+          memberType: MemberType.ADMIN,
+          memberStatus: MemberStatus.ACTIVE,
+        },
         { memberNick: 1, memberPassword: 1 }
       )
       .select('+memberPassword')

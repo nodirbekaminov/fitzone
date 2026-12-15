@@ -157,7 +157,7 @@
             <div class="stat-card">
               <div class="stat-card-info">
                 <p>Total Revenue</p>
-                <h2><%= dashboardStatsError ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(dashboardStats.totalRevenue) || 0) %></h2>
+                <h2><%= dashboardStatsError ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(dashboardStats.totalRevenue) || 0) %></h2>
                 <span><%= dashboardStatsError ? 'Temporarily unavailable' : 'Total revenue' %></span>
               </div>
               <div class="stat-card-icon green">

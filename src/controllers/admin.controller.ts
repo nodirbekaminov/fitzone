@@ -19,8 +19,15 @@ const getPublicMemberImage = (image?: string): string | undefined => {
   return normalizedImage;
 };
 
-adminController.goHome = async (req: Request, res: Response) => {
+adminController.goHome = async (req: AdminRequest, res: Response) => {
   try {
+    if (
+      req.session?.member &&
+      req.session.member.memberType !== MemberType.ADMIN
+    ) {
+      res.redirect('/admin/login');
+      return;
+    }
     console.log('goHome');
     const stats = await adminService.getDashboardStats();
     res.render('home', { stats });
@@ -86,7 +93,6 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
 adminController.processLogin = async (req: AdminRequest, res: Response) => {
   try {
     console.log('processLogin');
-    console.log('body:', req.body);
     const input: LoginInput = req.body;
 
     const memberService = new MemberService();

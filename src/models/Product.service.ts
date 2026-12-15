@@ -48,8 +48,8 @@ class ProductService {
 
     const sort =
       inquiry.order === 'productPrice'
-        ? { productPrice: 1 as const }
-        : { productViews: -1 as const };
+        ? { productPrice: 1 as const, _id: 1 as const }
+        : { productViews: -1 as const, _id: 1 as const };
 
     const products = await this.productModel
       .find(match)
